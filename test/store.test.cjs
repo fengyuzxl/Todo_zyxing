@@ -21,14 +21,14 @@ test('persists tasks, lists, date-only values, and appearance across restarts', 
   const list = store.dispatch({ type: 'add-list', name: '工作' }).lists[0];
   add(store, { title: '收件不加日期' });
   add(store, { title: '今天', due: '2026-12-03', listId: list.id, priority: 'high' });
-  store.dispatch({ type: 'settings', settings: { role: 'hong', tone: 'night', topmost: true } });
+  store.dispatch({ type: 'settings', settings: { role: 'hong', tone: 'night', topmost: true, widgetTransparent: true } });
   store.updateWindow({ widgetOpen: true, widgetPosition: { x: 18, y: 25 } });
   setNow(date(12, 4));
   const reopened = createStore(dir, clock).snapshot();
   assert.equal(reopened.today, '2026-12-04');
   assert.equal(reopened.tasks[0].due, null);
   assert.equal(reopened.tasks[1].due, '2026-12-03');
-  assert.deepEqual(reopened.settings, { role: 'hong', tone: 'night', widgetOpen: true, topmost: true, widgetPosition: { x: 18, y: 25 }, launchAtLogin: false, windowBounds: null });
+  assert.deepEqual(reopened.settings, { role: 'hong', tone: 'night', widgetOpen: true, topmost: true, widgetTransparent: true, widgetPosition: { x: 18, y: 25 }, launchAtLogin: false, windowBounds: null });
   assert.equal(reopened.lists[0].name, '工作');
   assert.throws(() => add(store, { title: '不可能的日期', due: '2026-02-30' }), /日期/);
   assert.throws(() => add(store, { title: '无日期重复', repeat: 'daily' }), /日期/);

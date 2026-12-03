@@ -33,7 +33,7 @@ const key = value => {
 };
 const nullableKey = value => value === null ? null : key(value);
 const boolean = value => typeof value === 'boolean' ? value : fail('设置值无效。');
-const empty = () => ({ version: 1, revision: 0, tasks: [], lists: [], settings: { role: 'yue', tone: 'day', widgetOpen: false, topmost: false, widgetPosition: null, launchAtLogin: false, windowBounds: null } });
+const empty = () => ({ version: 1, revision: 0, tasks: [], lists: [], settings: { role: 'yue', tone: 'day', widgetOpen: false, topmost: false, widgetTransparent: false, widgetPosition: null, launchAtLogin: false, windowBounds: null } });
 
 function taskFields(input, lists) {
   if (!isObject(input)) fail('任务格式无效。');
@@ -57,6 +57,7 @@ function settingsFields(input, allowPosition = true) {
   if ('role' in input) result.role = oneOf(input.role, ['yue', 'hong'], '角色无效。');
   if ('tone' in input) result.tone = oneOf(input.tone, ['day', 'color', 'night', 'duet', 'deep'], '配色无效。');
   if ('topmost' in input) result.topmost = boolean(input.topmost);
+  if ('widgetTransparent' in input) result.widgetTransparent = boolean(input.widgetTransparent);
   if ('launchAtLogin' in input) result.launchAtLogin = boolean(input.launchAtLogin);
   if (allowPosition && 'widgetOpen' in input) result.widgetOpen = boolean(input.widgetOpen);
   if (allowPosition && 'widgetPosition' in input) {

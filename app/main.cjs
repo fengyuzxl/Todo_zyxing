@@ -183,7 +183,7 @@ function showWidget() {
   const settings = store.snapshot().settings;
   persistWindow({ widgetOpen: true });
   if (!widgetWindow || widgetWindow.isDestroyed()) {
-    widgetWindow = new BrowserWindow({ ...windowOptions(), ...WIDGET, ...safePosition(settings.widgetPosition), frame: false, resizable: false, skipTaskbar: true, maximizable: false, minimizable: false, alwaysOnTop: settings.topmost });
+    widgetWindow = new BrowserWindow({ ...windowOptions(), ...WIDGET, ...safePosition(settings.widgetPosition), frame: false, transparent: true, backgroundColor: "#00000000", resizable: false, skipTaskbar: true, maximizable: false, minimizable: false, alwaysOnTop: settings.topmost });
     widgetWindow.once('ready-to-show', () => {
       if (store.snapshot().settings.widgetOpen) widgetWindow?.showInactive();
     });

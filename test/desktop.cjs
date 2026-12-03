@@ -105,7 +105,15 @@ async function testDesktop() {
     widget.setPosition(x - 10, y + 7);
   });
   await waitForValue(main, async () => (await window.todo.get()).settings.widgetPosition);
+  await widget.locator('#transparent-widget').click();
+  await widget.locator('#widget-shell.is-transparent').waitFor();
   await main.locator('[data-view="settings"]').click();
+  const transparency = main.getByLabel('桌面组件使用半透明背景');
+  assert.equal(await transparency.isChecked(), true);
+  await transparency.uncheck();
+  await widget.locator('#widget-shell.is-transparent').waitFor({ state: 'detached' });
+  await transparency.check();
+  await widget.locator('#widget-shell.is-transparent').waitFor();
   await main.getByLabel('登录 Windows 时自动启动拾焰').check();
   await waitForValue(main, async () => (await window.todo.get()).settings.launchAtLogin);
   const login = await app.evaluate(({ app }) => app.getLoginItemSettings({ path: process.execPath, args: process.defaultApp ? [app.getAppPath()] : [] }).openAtLogin);
@@ -130,6 +138,7 @@ async function testDesktop() {
   assert.equal(read.tasks.length, 2);
   assert.equal(read.settings.tone, 'night');
   assert.equal(read.settings.widgetOpen, true);
+  assert.equal(read.settings.widgetTransparent, true);
   assert.deepEqual(read.settings.widgetPosition, selected.widgetPosition);
   assert.ok(read.settings.windowBounds, 'Saved window bounds should persist');
   const boundsNow = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(entry => entry.webContents.getURL().includes('view=main')).getBounds());

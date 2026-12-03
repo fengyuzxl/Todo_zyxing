@@ -328,6 +328,9 @@ button.task-name:hover { color: var(--accent); }
 .check-setting input { margin: 0; }
 .button-line { display: flex; flex-wrap: wrap; gap: 7px; }
 
+body:has(.widget-shell:not([hidden])) { background: transparent; }
+.widget-shell.is-transparent { background: color-mix(in srgb, var(--panel) 76%, transparent); }
+.widget-shell.is-transparent .widget-head { background: color-mix(in srgb, var(--base) 42%, transparent); }
 .widget-shell { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; border: 1px solid var(--edge); background: var(--panel); }
 .widget-head { position: relative; isolation: isolate; flex: none; min-height: 83px; border-bottom: 1px solid var(--edge); background: var(--base); }
 .widget-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 33px; padding: 1px 9px 0 13px; color: var(--muted); font-size: 11px; user-select: none; }

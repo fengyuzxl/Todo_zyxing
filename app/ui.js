@@ -664,6 +664,8 @@ function renderWidget() {
   const missed = missedTasks().length;
   byId('widget-missed').hidden = !missed;
   byId('widget-missed-text').textContent = `${missed} 项提醒已错过`;
+  byId('widget-shell').classList.toggle('is-transparent', state.settings.widgetTransparent);
+  byId('transparent-widget').setAttribute('aria-pressed', String(state.settings.widgetTransparent));
   byId('pin-widget').setAttribute('aria-pressed', String(state.settings.topmost));
   if (pendingFocus) {
     const row = byId('widget-groups').querySelector(`[data-task-id="${CSS.escape(pendingFocus)}"] .task-toggle`);
@@ -675,6 +677,7 @@ function renderWidget() {
 function syncSettings() {
   const preset = `${state.settings.role}-${state.settings.tone}`;
   for (const input of document.querySelectorAll('input[name="preset"]')) input.checked = input.value === preset;
+  byId('setting-widget-transparent').checked = state.settings.widgetTransparent;
   byId('setting-topmost').checked = state.settings.topmost;
   byId('setting-launch-at-login').checked = state.settings.launchAtLogin;
 }
@@ -978,6 +981,7 @@ function bind() {
   byId('add-list').addEventListener('click', () => openListDialog(null));
   byId('edit-list').addEventListener('click', () => { if (currentList()) openListDialog(currentList().id); });
   byId('open-widget').addEventListener('click', () => { void api.window('widget'); });
+  byId('transparent-widget').addEventListener('click', () => { void updateSettings({ widgetTransparent: !state.settings.widgetTransparent }); });
   byId('pin-widget').addEventListener('click', () => { void updateSettings({ topmost: !state.settings.topmost }); });
   byId('hide-widget').addEventListener('click', () => { void api.window('hide'); });
   byId('open-main').addEventListener('click', () => { void api.window('main'); });
@@ -989,6 +993,7 @@ function bind() {
     const [role, tone] = event.target.value.split('-');
     void updateSettings({ role, tone });
   });
+  byId('setting-widget-transparent').addEventListener('change', event => { void updateSettings({ widgetTransparent: event.target.checked }); });
   byId('setting-topmost').addEventListener('change', event => { void updateSettings({ topmost: event.target.checked }); });
   byId('setting-launch-at-login').addEventListener('change', event => { void updateSettings({ launchAtLogin: event.target.checked }); });
   byId('export-backup').addEventListener('click', () => { void runBackup('export'); });
