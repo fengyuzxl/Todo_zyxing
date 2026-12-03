@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -11,15 +12,38 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --include=dev
       - name: Build installer
-        run: npx electron-builder --win nsis --x64
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            node -v
+            npm -v
+            npx --no-install electron-builder --version
+            test -f node_modules/electron/dist/electron.exe && echo "electron dist present"
+          } 2>&1 | tee build.log
+          npx --no-install electron-builder --win nsis --x64 2>&1 | tee -a build.log
+      - name: Report build failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body=$(tail -n 120 build.log | sed 's/`/\\`/g')
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" \
+            -f body="Build installer failed:
+
+\`\`\`
+${body}
+\`\`\`" >/dev/null || true
       - name: Create GitHub Release
         shell: pwsh
         env:
