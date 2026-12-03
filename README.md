@@ -1,5 +1,7 @@
 # 拾焰 · Shiyan Todo
 
+[![Tests](https://github.com/fengyuzxl/Todo_zyxing/actions/workflows/test.yml/badge.svg)](https://github.com/fengyuzxl/Todo_zyxing/actions/workflows/test.yml)
+
 拾焰是一款面向 Windows 的离线个人待办应用。它不依赖账号或云服务，任务、设置和提醒数据都只保存在本机。
 
 <p align="center">
@@ -44,11 +46,13 @@
 要求：Windows 10/11、Node.js 22+、npm。
 
 ```bash
+git clone https://github.com/fengyuzxl/Todo_zyxing.git
+cd Todo_zyxing
 npm install
-npm start          # 启动开发版
-npm test           # 存储与领域逻辑单元测试
+npm start             # 启动开发版
+npm test              # 存储与领域逻辑单元测试
 npm run test:desktop  # Electron 双窗口冒烟测试
-npm run dist:win   # 构建 NSIS 安装包
+npm run dist:win      # 构建 NSIS 安装包
 ```
 
 `npm run test:desktop` 会使用隔离的临时用户数据目录启动真实 Electron 窗口，验证主窗口与桌面组件同步、主题切换、位置恢复、开机自启开关和提醒调度。

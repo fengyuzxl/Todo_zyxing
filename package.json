@@ -7,6 +7,14 @@
   "license": "MIT",
   "private": true,
   "main": "app/main.cjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fengyuzxl/Todo_zyxing.git"
+  },
+  "homepage": "https://github.com/fengyuzxl/Todo_zyxing#readme",
+  "bugs": {
+    "url": "https://github.com/fengyuzxl/Todo_zyxing/issues"
+  },
   "engines": {
     "node": ">=22"
   },
