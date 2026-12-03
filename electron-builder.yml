@@ -18,7 +18,7 @@ win:
     - target: nsis
       arch:
         - x64
-  artifactName: 拾焰-Setup-${version}.${ext}
+  artifactName: Shiyan-Setup-${version}.${ext}
 nsis:
   oneClick: false
   perMachine: false
