@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="330" viewBox="0 0 640 330" role="img" aria-labelledby="title">
+  <title id="title">拾焰十套配色</title>
+  <rect width="640" height="330" rx="14" fill="#f3f0ed"/>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="600">
+    <text x="24" y="29" fill="#25262b">东方月初</text>
+    <rect x="12" y="43" width="304" height="48" rx="8" fill="#f8f5ef" stroke="#777" stroke-opacity=".25"/>
+    <text x="26" y="73" fill="#86601d">月白金</text>
+    <circle cx="260" cy="67" r="9" fill="#86601d"/>
+    <circle cx="290" cy="67" r="9" fill="#bc612f"/>
+    <rect x="12" y="98" width="304" height="48" rx="8" fill="#e7f0ed" stroke="#777" stroke-opacity=".25"/>
+    <text x="26" y="128" fill="#386360">青墨</text>
+    <circle cx="260" cy="122" r="9" fill="#386360"/>
+    <circle cx="290" cy="122" r="9" fill="#bc612f"/>
+    <rect x="12" y="153" width="304" height="48" rx="8" fill="#202938" stroke="#777" stroke-opacity=".25"/>
+    <text x="26" y="183" fill="#f2ba68">玄夜金</text>
+    <circle cx="260" cy="177" r="9" fill="#f2ba68"/>
+    <circle cx="290" cy="177" r="9" fill="#bc612f"/>
+    <rect x="12" y="208" width="304" height="48" rx="8" fill="#eae6fa" stroke="#777" stroke-opacity=".25"/>
+    <text x="26" y="238" fill="#59429b">鸢尾潮</text>
+    <circle cx="260" cy="232" r="9" fill="#59429b"/>
+    <circle cx="290" cy="232" r="9" fill="#16847b"/>
+    <rect x="12" y="263" width="304" height="48" rx="8" fill="#142c32" stroke="#777" stroke-opacity=".25"/>
+    <text x="26" y="293" fill="#74e3cf">潮汐夜</text>
+    <circle cx="260" cy="287" r="9" fill="#74e3cf"/>
+    <circle cx="290" cy="287" r="9" fill="#eeba78"/>
+    <text x="336" y="29" fill="#25262b">涂山红红</text>
+    <rect x="324" y="43" width="304" height="48" rx="8" fill="#fbf1ee" stroke="#777" stroke-opacity=".25"/>
+    <text x="338" y="73" fill="#9d4552">红绡</text>
+    <circle cx="572" cy="67" r="9" fill="#9d4552"/>
+    <circle cx="602" cy="67" r="9" fill="#aa732e"/>
+    <rect x="324" y="98" width="304" height="48" rx="8" fill="#eee6ef" stroke="#777" stroke-opacity=".25"/>
+    <text x="338" y="128" fill="#75445e">梅酿</text>
+    <circle cx="572" cy="122" r="9" fill="#75445e"/>
+    <circle cx="602" cy="122" r="9" fill="#aa732e"/>
+    <rect x="324" y="153" width="304" height="48" rx="8" fill="#30232f" stroke="#777" stroke-opacity=".25"/>
+    <text x="338" y="183" fill="#f3a2b2">夜绯</text>
+    <circle cx="572" cy="177" r="9" fill="#f3a2b2"/>
+    <circle cx="602" cy="177" r="9" fill="#aa732e"/>
+    <rect x="324" y="208" width="304" height="48" rx="8" fill="#e8efd9" stroke="#777" stroke-opacity=".25"/>
+    <text x="338" y="238" fill="#86403e">朱柿苔</text>
+    <circle cx="572" cy="232" r="9" fill="#86403e"/>
+    <circle cx="602" cy="232" r="9" fill="#587843"/>
+    <rect x="324" y="263" width="304" height="48" rx="8" fill="#30243e" stroke="#777" stroke-opacity=".25"/>
+    <text x="338" y="293" fill="#d3b5ff">暮紫霞</text>
+    <circle cx="572" cy="287" r="9" fill="#d3b5ff"/>
+    <circle cx="602" cy="287" r="9" fill="#f3a295"/>
+  </g>
+</svg>

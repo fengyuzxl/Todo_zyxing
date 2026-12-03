@@ -6,8 +6,8 @@ const TITLE = '拾焰';
 const PAGE = path.join(__dirname, 'ui.html');
 const WIDGET = { width: 326, height: 490 };
 const CHROME = {
-  yue: { day: '#f8f5ef', color: '#e7f0ed', night: '#202938' },
-  hong: { day: '#fbf1ee', color: '#eee6ef', night: '#30232f' },
+  yue: { day: '#f8f5ef', color: '#e7f0ed', night: '#202938', duet: '#eae6fa', deep: '#142c32' },
+  hong: { day: '#fbf1ee', color: '#eee6ef', night: '#30232f', duet: '#e8efd9', deep: '#30243e' },
 };
 const ICON = path.join(__dirname, 'assets', 'icon.png');
 const ICON_ICO = path.join(__dirname, 'assets', 'icon.ico');
@@ -31,7 +31,7 @@ function report(error) {
 }
 
 function options(settings) {
-  return { height: 35, color: CHROME[settings.role][settings.tone], symbolColor: settings.tone === 'night' ? '#f6f2ed' : '#25262b' };
+  return { height: 35, color: CHROME[settings.role][settings.tone], symbolColor: ['night', 'deep'].includes(settings.tone) ? '#f6f2ed' : '#25262b' };
 }
 
 function sendState() {

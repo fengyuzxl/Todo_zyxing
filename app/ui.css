@@ -23,7 +23,23 @@
   --rail: color-mix(in srgb, var(--base) 62%, var(--panel));
   font: 13px/1.5 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
 }
+:root[data-role="yue"], .preset.yue {
+  --deep: #74e3cf;
+  --deep-base: #142c32;
+  --deep-edge: #36545b;
+  --deep-glint: #eeba78;
+  --duet: #59429b;
+  --duet-base: #eae6fa;
+  --duet-secondary: #16847b;
+}
 :root[data-role="hong"], .preset.hong {
+  --deep: #d3b5ff;
+  --deep-base: #30243e;
+  --deep-edge: #59486c;
+  --deep-glint: #f3a295;
+  --duet: #86403e;
+  --duet-base: #e8efd9;
+  --duet-secondary: #587843;
   --day: #9d4552;
   --day-base: #fbf1ee;
   --color: #75445e;
@@ -46,7 +62,22 @@
   --base: var(--color-base);
   --panel: color-mix(in srgb, var(--base) 13%, #fffefa);
 }
-:root[data-tone="night"] {
+:root[data-tone="duet"] {
+  --accent: var(--duet);
+  --base: var(--duet-base);
+  --glint: var(--duet-secondary);
+  --panel: color-mix(in srgb, var(--base) 24%, #fffefa);
+}
+:root[data-tone="duet"] .trend-bar {
+  background: linear-gradient(to top, var(--duet-secondary), var(--accent));
+}
+:root[data-tone="deep"] {
+  --night: var(--deep);
+  --night-base: var(--deep-base);
+  --night-edge: var(--deep-edge);
+  --glint: var(--deep-glint);
+}
+:root:is([data-tone="night"], [data-tone="deep"]) {
   color-scheme: dark;
   --accent: var(--night);
   --base: var(--night-base);
@@ -269,7 +300,9 @@ button.task-name:hover { color: var(--accent); }
 .presets { min-width: 0; border: 0; padding: 0; margin: 0; }
 .presets legend, .settings-section h2 { padding: 0; color: var(--text); font-size: 14px; font-weight: 700; }
 .section-note { margin: 3px 0 12px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-.preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.preset-column { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.preset-column h2 { margin: 0; font-size: 13px; }
 .preset { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 53px; padding: 7px; border: 1px solid var(--edge); border-radius: 7px; cursor: pointer; }
 .preset:hover, .preset:has(input:checked) { border-color: var(--accent); }
 .preset:has(input:checked) { background: var(--hover); }
@@ -284,6 +317,11 @@ button.task-name:hover { color: var(--accent); }
 .preset.day .swatch { background: var(--day-base); color: var(--day); }
 .preset.color .swatch { background: var(--color-base); color: var(--color); }
 .preset.night .swatch { background: var(--night-base); color: var(--night); }
+.preset.deep .swatch { background: var(--deep-base); color: var(--deep); }
+.preset.duet .swatch {
+  background: linear-gradient(135deg, var(--duet-base) 58%, color-mix(in srgb, var(--duet-secondary) 28%, var(--duet-base)) 58%);
+  color: var(--duet);
+}
 .settings-section { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--edge); }
 .settings-section h2 { margin: 0 0 4px; }
 .check-setting { display: inline-flex; gap: 7px; align-items: center; min-height: 29px; cursor: pointer; font-size: 12px; }
@@ -421,7 +459,6 @@ button.task-name:hover { color: var(--accent); }
   .app { grid-template-columns: 141px minmax(0, 1fr); }
   .search kbd { display: none; }
   .work { padding-inline: 16px; }
-  .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .signature { width: 99px; }
   .review-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .review-card:last-child { grid-column: 1 / -1; }

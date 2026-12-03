@@ -55,7 +55,7 @@ function settingsFields(input, allowPosition = true) {
   if (!isObject(input)) fail('设置格式无效。');
   const result = {};
   if ('role' in input) result.role = oneOf(input.role, ['yue', 'hong'], '角色无效。');
-  if ('tone' in input) result.tone = oneOf(input.tone, ['day', 'color', 'night'], '配色无效。');
+  if ('tone' in input) result.tone = oneOf(input.tone, ['day', 'color', 'night', 'duet', 'deep'], '配色无效。');
   if ('topmost' in input) result.topmost = boolean(input.topmost);
   if ('launchAtLogin' in input) result.launchAtLogin = boolean(input.launchAtLogin);
   if (allowPosition && 'widgetOpen' in input) result.widgetOpen = boolean(input.widgetOpen);
