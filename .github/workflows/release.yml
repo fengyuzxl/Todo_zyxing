@@ -34,7 +34,7 @@ jobs:
             fi
             test -f node_modules/electron/dist/electron.exe && echo "electron dist present"
           } 2>&1 | tee build.log
-          npx --no-install electron-builder --win nsis --x64 2>&1 | tee -a build.log
+          npx --no-install electron-builder --win nsis --x64 --publish never 2>&1 | tee -a build.log
       - name: Report build failure
         if: failure()
         shell: bash
