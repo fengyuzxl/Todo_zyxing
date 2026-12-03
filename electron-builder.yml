@@ -1,0 +1,29 @@
+appId: com.shiyan.todo
+productName: 拾焰
+copyright: Copyright © 2026 拾焰
+directories:
+  output: release
+  buildResources: assets
+files:
+  - app/**/*
+  - assets/icon.ico
+  - assets/icon.png
+  - package.json
+asar: true
+npmRebuild: false
+electronDist: node_modules/electron/dist
+win:
+  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: 拾焰-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 拾焰
+  uninstallDisplayName: 拾焰

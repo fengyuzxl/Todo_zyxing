@@ -1,0 +1,26 @@
+{
+  "name": "shiyan-todo",
+  "productName": "拾焰",
+  "version": "0.1.0",
+  "description": "Offline personal to-do for Windows",
+  "author": "拾焰",
+  "license": "MIT",
+  "private": true,
+  "main": "app/main.cjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/store.test.cjs",
+    "test:desktop": "node test/desktop.cjs",
+    "icon": "electron scripts/build-icon.cjs",
+    "pack:win": "electron-builder --win dir --x64",
+    "dist:win": "npm run icon && electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "1.59.1"
+  }
+}

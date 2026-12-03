@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>拾焰</title>
+  <link rel="stylesheet" href="./ui.css">
+  <script defer src="./ui.js"></script>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-flame" viewBox="0 0 36 36">
+      <path fill="currentColor" d="M17 16C15 8 9 4 3 4c7 4 10 9 11 15l3-3Zm0 0C20 8 26 4 33 3c-6 3-10 7-12 13h-4Zm3-4c11 6 14 14 8 19-6 5-18 4-22-2-3-4-1-9 2-12 0 6 4 7 7 6-2-5 4-6 5-11Zm1 12c-1 3-3 4-5 5 6 2 7-1 5-5Z"/>
+    </symbol>
+    <symbol id="i-fox-knot" viewBox="0 0 36 36">
+      <path d="M7 21 4 5c5 1 9 4 12 8m4 0c3-4 7-7 12-8l-3 16M7 21c2-5 6-8 11-8s9 3 11 8M14 23c-4-3-7-2-8 1 3 4 8 3 12-1 4-4 9-5 12-1-1 3-4 4-8 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18 24a3.5 3.5 0 0 1 3.5 3.5v2l1 1h-9l1-1v-2A3.5 3.5 0 0 1 18 24Zm1.5 8a1.5 1.5 0 0 1-3 0Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 14 6 5h12l3 9v5H3zm0 0h6l1 2h4l1-2h6"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4m8-4v4m-6 8 2 2 3-4"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4m8-4v4m-7 7h3m3 0h2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11m6 9V4m6 16v-6m4 6H2"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M5 5v14m7-14v14m7-14v14M3 9h4m3 6h4m3-6h4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 10V7h15m-3-3 3 3-3 3m4 4v3H5m3-3-3 3 3 3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m9 4 11 11-7 1-5 1 1-5zm1 10-6 6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7-9 9M10 5H5v14h14v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-widget" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16m-12 4h8m-8 3h5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16m-2 0-1 13H7L6 7m3 0V4h6v3m-5 4v5m4-5v5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 6 4 4m-14 9 1-5L16 3l5 5L10 19z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4m0 1c4-4 8 4 13 0v10c-5 4-9-4-13 0"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10 19a2 2 0 0 0 4 0M5 16h14l-2-3V9a5 5 0 0 0-10 0v4z"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 6v5h5m-5 0a8 8 0 1 1 1 6"/></symbol>
+  </svg>
+
+  <div id="main-shell" class="main-shell" hidden>
+    <header class="titlebar">
+      <span class="titlebrand"><svg class="mark" aria-hidden="true"><use class="yue-art" href="#i-flame"/><use class="hong-art" href="#i-fox-knot"/></svg>拾焰</span>
+      <button class="chrome-button" id="open-widget" type="button" title="打开桌面组件"><svg class="ic" aria-hidden="true"><use href="#i-widget"/></svg><span>桌面组件</span></button>
+    </header>
+    <div class="app">
+      <aside class="rail" aria-label="侧栏">
+        <div class="rail-scroll">
+          <button class="search" id="open-search" type="button" aria-keyshortcuts="Control+K"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>搜索任务</span><kbd>Ctrl K</kbd></button>
+          <nav aria-label="待办视图">
+            <ul class="menu">
+              <li><button type="button" data-view="inbox"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span>收件箱</span><span id="inbox-count" class="count"></span></button></li>
+              <li><button type="button" data-view="today" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg><span>今天</span><span id="today-count" class="count"></span></button></li>
+              <li><button type="button" data-view="calendar"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>日历</span></button></li>
+              <li><button type="button" data-view="upcoming"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>即将到期</span></button></li>
+              <li><button type="button" data-view="all"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>全部待办</span></button></li>
+              <li><button type="button" data-view="completed"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>已完成</span></button></li>
+              <li><button type="button" data-view="review"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>复盘</span></button></li>
+            </ul>
+            <div class="lists">
+              <div class="lists-caption"><span>我的清单</span><button class="icon-button" id="add-list" type="button" title="新建清单" aria-label="新建清单"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+              <ul id="custom-lists" class="menu"></ul>
+            </div>
+          </nav>
+        </div>
+        <nav class="rail-foot" aria-label="管理">
+          <ul class="menu">
+            <li><button type="button" data-view="trash"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span>回收站</span></button></li>
+            <li><button type="button" data-view="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>设置</span></button></li>
+          </ul>
+        </nav>
+      </aside>
+      <main id="work" class="work" aria-labelledby="page-title">
+        <div class="work-inner">
+          <header id="page-head" class="page-head today-head">
+            <svg class="signature" viewBox="0 0 123 107" aria-hidden="true">
+              <path d="M101 57a37 37 0 1 1-39-39m32 16a37 37 0 0 1 6 14" fill="none" stroke="currentColor" stroke-opacity=".31"/>
+              <path d="M9 79c19-1 25-9 39-13m35 6c22-7 28-14 34-22" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-linecap="round"/>
+              <use class="yue-art" href="#i-flame" x="41" y="32" width="48" height="48"/>
+              <use class="hong-art" href="#i-fox-knot" x="38" y="28" width="52" height="52"/>
+              <path d="m88 16 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="var(--glint)"/>
+              <circle cx="23" cy="56" r="1.6" fill="currentColor" opacity=".65"/>
+            </svg>
+            <time class="date" id="main-date"></time>
+            <h1 id="page-title" tabindex="-1">今天</h1>
+            <p class="summary" id="main-summary"></p>
+            <button class="button secondary list-edit" id="edit-list" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>编辑清单</button>
+          </header>
+          <section id="main-load" class="empty" aria-live="polite">正在打开待办…</section>
+          <section id="main-content" hidden>
+            <div id="main-missed" class="notice" hidden>
+              <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span id="main-missed-text"></span>
+              <button class="text-button" id="show-missed" type="button">查看</button><button class="text-button" id="clear-main-missed" type="button">忽略</button>
+            </div>
+            <form id="main-quick" class="composer" autocomplete="off" aria-label="快速添加任务" hidden>
+              <svg class="ic composer-plus" aria-hidden="true"><use href="#i-plus"/></svg>
+              <input id="main-quick-title" type="text" maxlength="160" aria-label="任务标题" placeholder="添加待办" required>
+              <button class="icon-button" id="add-details" type="button" title="添加详细任务 (Ctrl+N)" aria-label="添加详细任务" aria-keyshortcuts="Control+N"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></button>
+              <button class="button primary" id="main-add" type="submit">添加</button>
+            </form>
+            <div id="search-bar" class="composer search-bar" role="search" hidden>
+              <svg class="ic composer-plus" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="search-input" type="search" maxlength="160" aria-label="搜索任务" placeholder="按标题、备注或清单搜索" autocomplete="off">
+            </div>
+            <div id="main-groups"></div>
+            <section id="calendar-view" class="calendar-view" aria-label="日历" hidden></section>
+            <section id="review-view" class="review-view" aria-label="复盘" hidden></section>
+            <div id="settings-view" class="settings-view" hidden>
+              <fieldset id="presets" class="presets">
+                <legend>外观预设</legend>
+                <p class="section-note">主窗口和桌面组件共享同一外观。</p>
+                <div class="preset-grid">
+                  <label class="preset yue day"><span class="swatch"><svg class="mark" aria-hidden="true"><use href="#i-flame"/></svg></span><span class="preset-copy"><strong>月白金</strong><small>东方月初 · 浅色</small></span><input type="radio" name="preset" value="yue-day"></label>
+                  <label class="preset yue color"><span class="swatch"><svg class="mark" aria-hidden="true"><use href="#i-flame"/></svg></span><span class="preset-copy"><strong>青墨</strong><small>东方月初 · 彩色</small></span><input type="radio" name="preset" value="yue-color"></label>
+                  <label class="preset yue night"><span class="swatch"><svg class="mark" aria-hidden="true"><use href="#i-flame"/></svg></span><span class="preset-copy"><strong>玄夜金</strong><small>东方月初 · 深色</small></span><input type="radio" name="preset" value="yue-night"></label>
+                  <label class="preset hong day"><span class="swatch"><svg class="mark" aria-hidden="true"><use href="#i-fox-knot"/></svg></span><span class="preset-copy"><strong>红绡</strong><small>涂山红红 · 浅色</small></span><input type="radio" name="preset" value="hong-day"></label>
+                  <label class="preset hong color"><span class="swatch"><svg class="mark" aria-hidden="true"><use href="#i-fox-knot"/></svg></span><span class="preset-copy"><strong>梅酿</strong><small>涂山红红 · 彩色</small></span><input type="radio" name="preset" value="hong-color"></label>
+                  <label class="preset hong night"><span class="swatch"><svg class="mark" aria-hidden="true"><use href="#i-fox-knot"/></svg></span><span class="preset-copy"><strong>夜绯</strong><small>涂山红红 · 深色</small></span><input type="radio" name="preset" value="hong-night"></label>
+                </div>
+              </fieldset>
+              <section class="settings-section" aria-labelledby="widget-setting-title">
+                <h2 id="widget-setting-title">桌面组件</h2>
+                <label class="check-setting"><input id="setting-topmost" type="checkbox"><span>让桌面组件始终置顶</span></label>
+              </section>
+              <section class="settings-section" aria-labelledby="startup-title">
+                <h2 id="startup-title">启动</h2>
+                <label class="check-setting"><input id="setting-launch-at-login" type="checkbox"><span>登录 Windows 时自动启动拾焰</span></label>
+                <p class="section-note">启动后留在托盘并继续接收提醒。移动应用文件夹后如果失效，请重新开启。</p>
+              </section>
+              <section class="settings-section" aria-labelledby="backup-title">
+                <h2 id="backup-title">本地备份</h2>
+                <p class="section-note">待办保存在本机。更换电脑前，可以先导出备份。</p>
+                <div class="button-line">
+                  <button class="button secondary" type="button" id="export-backup">导出备份</button>
+                  <button class="button secondary" type="button" id="import-backup">导入备份</button>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <main id="widget-shell" class="widget-shell" aria-labelledby="widget-title" hidden>
+    <header class="widget-head">
+      <div class="widget-top">
+        <span class="titlebrand"><svg class="mark" aria-hidden="true"><use class="yue-art" href="#i-flame"/><use class="hong-art" href="#i-fox-knot"/></svg>拾焰</span>
+        <div class="widget-actions">
+          <button class="icon-button" type="button" id="pin-widget" aria-label="置顶桌面组件" title="置顶桌面组件" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></button>
+          <button class="icon-button" type="button" id="hide-widget" aria-label="关闭桌面组件" title="关闭桌面组件"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div class="widget-date"><h1 id="widget-title">今天</h1><time id="widget-date"></time></div>
+      <svg class="widget-motif mark" aria-hidden="true"><use class="yue-art" href="#i-flame"/><use class="hong-art" href="#i-fox-knot"/></svg>
+    </header>
+    <div id="widget-load" class="empty" aria-live="polite">正在打开待办…</div>
+    <div class="widget-body" id="widget-content" hidden>
+      <div class="widget-scroll" id="widget-scroll">
+        <div id="widget-missed" class="notice" hidden><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span id="widget-missed-text"></span><button class="text-button" id="clear-widget-missed" type="button">忽略</button></div>
+        <div id="widget-groups"></div>
+      </div>
+      <div class="widget-bottom">
+        <form id="widget-quick" class="widget-quick" autocomplete="off" aria-label="快速添加今天的任务">
+          <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><input id="widget-quick-title" type="text" placeholder="添加今天的待办" maxlength="160" required aria-label="今天的任务标题"><button class="text-button" id="widget-add" type="submit">添加</button>
+        </form>
+        <footer class="widget-foot"><span id="widget-count"></span><button class="text-button" type="button" id="open-main">打开主窗口<svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button></footer>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title">
+    <form id="task-form" autocomplete="off">
+      <header class="dialog-head"><h2 id="task-dialog-title">添加待办</h2><button class="icon-button" type="button" data-close="task-dialog" title="关闭" aria-label="关闭"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+      <label class="field">任务标题<input id="task-title" type="text" maxlength="160" autofocus required></label>
+      <div class="field-grid">
+        <label class="field">清单<select id="task-list"></select></label>
+        <label class="field">优先级<select id="task-priority"><option value="normal">普通</option><option value="high">高</option><option value="low">低</option></select></label>
+        <label class="field">到期日期<input id="task-due" type="date" min="0001-01-01" max="9999-12-31"></label>
+        <label class="field">提醒时间<input id="task-reminder" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" step="0.001"></label>
+        <label class="field">重复<select id="task-repeat"><option value="none">不重复</option><option value="daily">每天</option><option value="weekly">每周</option></select></label>
+      </div>
+      <label class="field">备注<textarea id="task-notes" rows="3" maxlength="4000"></textarea></label>
+      <p id="task-error" class="form-error" role="alert" hidden></p>
+      <footer class="dialog-foot"><button class="text-button danger" id="trash-task" type="button" hidden>移至回收站</button><div class="dialog-submit"><button class="button secondary" type="button" data-close="task-dialog">取消</button><button class="button primary" id="save-task" type="submit">保存</button></div></footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog small-dialog" id="list-dialog" aria-labelledby="list-dialog-title">
+    <form id="list-form" autocomplete="off">
+      <header class="dialog-head"><h2 id="list-dialog-title">新建清单</h2><button class="icon-button" type="button" data-close="list-dialog" title="关闭" aria-label="关闭"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+      <label class="field">清单名称<input id="list-name" type="text" maxlength="40" autofocus required></label>
+      <p id="list-error" class="form-error" role="alert" hidden></p>
+      <footer class="dialog-foot"><button class="text-button danger" id="delete-list" type="button" hidden>删除清单</button><div class="dialog-submit"><button class="button secondary" type="button" data-close="list-dialog">取消</button><button class="button primary" id="save-list" type="submit">保存</button></div></footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog small-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+    <form id="confirm-form">
+      <header class="dialog-head"><h2 id="confirm-title"></h2></header>
+      <p id="confirm-copy" class="section-note"></p>
+      <p id="confirm-error" class="form-error" role="alert" hidden></p>
+      <footer class="dialog-foot"><div class="dialog-submit"><button class="button secondary" type="button" data-close="confirm-dialog" autofocus>取消</button><button class="button primary" id="confirm-button" type="submit"></button></div></footer>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden><span id="toast-text" role="status"></span><button class="text-button" id="toast-undo" type="button" hidden>撤销</button><button class="icon-button" id="toast-close" type="button" aria-label="关闭消息" title="关闭消息"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+</body>
+</html>
