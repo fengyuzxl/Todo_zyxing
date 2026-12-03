@@ -37,13 +37,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          body=$(tail -n 120 build.log | sed 's/`/\\`/g')
+          {
+            echo 'Build installer failed:'
+            echo
+            echo '```'
+            tail -n 120 build.log || true
+            echo '```'
+          } > failure.md
           gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" \
-            -f body="Build installer failed:
-
-\`\`\`
-${body}
-\`\`\`" >/dev/null || true
+            -F body=@failure.md >/dev/null || true
       - name: Create GitHub Release
         shell: pwsh
         env:
