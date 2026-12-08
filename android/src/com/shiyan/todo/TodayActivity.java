@@ -102,7 +102,8 @@ public final class TodayActivity extends Activity {
                     try(OutputStream out=conn.getOutputStream()){out.write(payload.getBytes(StandardCharsets.UTF_8));}
                     int status=conn.getResponseCode();
                     if(status==409)result="{\"retry\":true}";
-                    else if(status==403||status==401)result=new JSONObject().put("error","登录已过期，请重新登录").toString();
+                    else if((status==403||status==401)&&method.equals("shiyan_account_sync"))result=new JSONObject()
+                        .put("error","登录已过期，请重新登录").put("sessionExpired",true).toString();
                     else if(status!=200)result=new JSONObject().put("error","同步服务返回 "+status).toString();
                     else try(InputStream in=conn.getInputStream();ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
                         byte[] block=new byte[8192];int n;

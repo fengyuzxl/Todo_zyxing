@@ -9,6 +9,7 @@ let username=boot.username||'', firstAccount=boot.firstAccount||'', accountBusy=
 let theme=boot.theme||'系统', selectedList=null;
 let view='today', editing=null, busy=false, pending=null, timer, error='', noticeTimer;
 let syncRoom='',syncQueued=false;
+let sessionExpired=false, accountError='';
 const watchRoom=ShiyanHosted.watch(()=>{if(busy)syncQueued=true;else schedule();});
 document.addEventListener('visibilitychange',()=>watchRoom(document.hidden?'':syncRoom));
 window.addEventListener('online',()=>schedule());
@@ -93,8 +94,10 @@ function render(){
   $('month-grid').hidden=view!=='calendar';
   if(view==='calendar')drawMonth();
   if(view==='review')drawReview(parent);
-  $('status').textContent=busy?'正在同步…':error||(key?(last?'上次同步 '+new Date(last).toLocaleString('zh-CN'):'等待首次同步'):'当前仅保存在本机');
-  $('sync-label').textContent=busy?'同步中':error?'同步待重试':key?'已登录':'登录账号';
+  if($('views').open)updateSettings();
+  if($('cloud').open)accountView();
+  $('status').textContent=accountError|| (busy?'正在同步…':error||(key?(last?'上次同步 '+new Date(last).toLocaleString('zh-CN'):'等待首次同步'):'当前仅保存在本机'));
+  $('sync-label').textContent=sessionExpired?'重新登录':busy?'同步中':error?'同步待重试':key?'已登录':'登录账号';
 }
 function drawMonth(){
   const date=new Date($('calendar-day').value+'T12:00:00');if(Number.isNaN(+date))return;
@@ -142,7 +145,10 @@ $('form').onsubmit=e=>{
 function request(payload){return new Promise((resolve,reject)=>{pending={resolve,reject};Native.request(JSON.stringify(payload),key);});}
 window.receiveSync=text=>{
   if(!pending)return;const job=pending;pending=null;
-  try{const response=JSON.parse(text);if(response.error)throw Error(response.error);
+  try{const response=JSON.parse(text);if(response.error){
+      if(response.sessionExpired)sessionExpired=true;
+      throw Error(response.error);
+    }
     if(response.room && key.startsWith('a1:')){syncRoom=response.room;if(!document.hidden)watchRoom(syncRoom);}
     job.resolve(response);}
   catch(e){job.reject(e);}
@@ -157,7 +163,7 @@ function sync(choices=[]){
 async function exchangeTasks(choices){
   busy=true;error='';render();
   try{await ShiyanSync.exchange({choices,read:()=>({base,current:data()}),request,validate,
-    accept:(next,ack)=>persist(validate(next),ack,key,Date.now())});conflicts=[];}
+    accept:(next,ack)=>persist(validate(next),ack,key,Date.now())});conflicts=[];sessionExpired=false;}
   catch(e){error=e.message||'连接失败';conflicts=e.conflicts||[];}finally{busy=false;render();if(syncQueued){syncQueued=false;schedule();}}
 }
 function schedule(){clearTimeout(timer);if(key)timer=setTimeout(()=>{if(busy)syncQueued=true;else void sync();},250);}
@@ -174,9 +180,10 @@ function bindPullToRefresh(){
     label.textContent='正在同步…';label.hidden=false;
     label.style.transform='translate(-50%,8px)';
     try{
-      if(!key){notice('请先在「浏览待办 → 拾焰账号」登录');return;}
       if(accountBusy){notice('正在切换账号，请稍后再试');return;}
+      if(!key||sessionExpired){openAccount();return;}
       await sync();
+      if(sessionExpired){openAccount();return;}
       if(conflicts.length)await reviewConflicts();else notice(error||'已同步');
     }finally{refreshing=false;label.hidden=true;}
   }
@@ -195,7 +202,7 @@ function bindPullToRefresh(){
     distance=dy;
     const offset=Math.min(dy,threshold)+Math.min(15,Math.max(0,dy-threshold)*0.18);
     label.style.transform='translate(-50%,'+(offset-30)+'px)';
-    const message=dy>=threshold?'松开同步':'下拉同步';
+    const message=!key||sessionExpired?(dy>=threshold?'松开登录':'下拉登录'):(dy>=threshold?'松开同步':'下拉同步');
     if(label.textContent!==message)label.textContent=message;
     label.hidden=false;
   },{passive:false});
@@ -226,15 +233,22 @@ async function reviewConflicts(){
 $('review-conflict').onclick=reviewConflicts;
 bindPullToRefresh();
 function accountView(){
-  $('account-form').hidden=!!key&&!error;
+  $('account-form').hidden=!!key&&!sessionExpired;
   $('off').hidden=!username;
   $('account-hint').textContent=username?'当前账号 · '+username:'两端登录同一账号，待办自动更新。首次登录会合并手机上的待办。';
 }
-$('settings').onclick=()=>{$('views').close();accountView();$('cloud').showModal();};
+function openAccount(){
+  if($('views').open)$('views').close();
+  accountError='';
+  if(username)$('account-name').value=username;
+  if(!$('cloud').open)$('cloud').showModal();
+  render();
+}
+$('settings').onclick=openAccount;
 window.accountReply=text=>{if(accountPromise){accountPromise(JSON.parse(text));accountPromise=null;}};
 async function accountAction(action){
   if(accountBusy)return;
-  accountBusy=true;
+  accountBusy=true;accountError='';
   const controls=[...$('account-form').elements,$('off')];
   controls.forEach(n=>n.disabled=true);
   try{
@@ -252,10 +266,10 @@ async function accountAction(action){
     const next=JSON.parse(record);
     syncRoom='';watchRoom('');clearTimeout(timer);selectedList=null;view='today';
     state=validate(next.data);key=next.key;username=next.username;firstAccount=next.firstAccount;
-    last=next.last||0;base=next.base||ShiyanSync.blank();error='';conflicts=[];
+    last=next.last||0;base=next.base||ShiyanSync.blank();error='';conflicts=[];sessionExpired=false;
     $('account-password').value='';$('search').value='';Native.background(!!key);Native.refreshReminders();
     accountView();render();$('cloud').close();notice(logout?'已退出账号':'已登录，待办将自动同步');
-  }catch(e){$('status').textContent=e.message;}
+  }catch(e){accountError=e.message;render();}
   finally{accountBusy=false;controls.forEach(n=>n.disabled=false);schedule();}
 }
 $('account-form').onsubmit=event=>{event.preventDefault();void accountAction(event.submitter?.value==='register'?'register':'login');};

@@ -4,7 +4,7 @@
 
 拾焰是一款可离线使用的个人待办应用。手机和电脑登录同一拾焰账号后，会自动同步任务与清单。
 
-**下载安装**　[Android 0.5.3 · APK](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.3/shiyan_zyxing.apk)　·　[Windows 0.4.4 · EXE](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.3/Shiyan-Setup-0.4.4.exe)
+**下载安装**　[Android 0.5.4 · APK](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/shiyan_zyxing.apk)　·　[Windows 0.4.4 · EXE](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/Shiyan-Setup-0.4.4.exe)
 
 ## Android
 
@@ -55,7 +55,7 @@ Android 底部导航点「其他 → 添加桌面小组件」，按系统提示�
 
 在 Windows 的「设置 → 拾焰账号」或 Android 底部导航的「其他 → 拾焰账号」输入账号名和密码，在一台设备点「注册新账号」，另一台使用相同凭据点「登录并同步」。首次登录会把本机的旧待办和清单合并进该账号。账号名支持 3–32 位英文字母、数字和下划线，密码至少 8 位。请保存好密码，当前版本没有自助找回入口。
 
-前台联网时，两端自动接收变更并合并待办。要主动检查更新，可在手机待办列表顶部下拉并松手，或点击电脑左侧的「立即同步」。离线修改保存在本机，重连后会补齐。手机也会登记每天一次的联网后台任务，执行时间由 Android 调度。退出账号会切回访客空间，重新登录可继续使用原账号的本地记录。
+前台联网时，两端自动接收变更并合并待办。要主动检查更新，可在手机待办列表顶部下拉并松手。未登录时会直接打开「拾焰账号」，已登录时会同步。在电脑上可点击左侧的「立即同步」。离线修改保存在本机，重连后会补齐。手机也会登记每天一次的联网后台任务，执行时间由 Android 调度。退出账号会切回访客空间，重新登录可继续使用原账号的本地记录。
 
 ## 安装
 
