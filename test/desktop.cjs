@@ -81,7 +81,19 @@ async function testDesktop() {
   assert.equal(await main.locator('.trend-col').count(), 7);
   await main.locator('[data-view="today"]').click();
   console.log('Calendar and review views render');
-  await main.evaluate(() => window.todo.act({ type: 'add', task: { title: '主窗口添加' } }));
+  await main.locator('#main-quick-title').fill('今天快速添加验收');
+  await main.locator('#main-quick-title').press('Enter');
+  await main.getByText('今天快速添加验收',{exact:true}).waitFor();
+  assert.ok(await main.evaluate(async()=>{
+    const s=await window.todo.get();
+    return s.tasks.some(t=>t.title==='今天快速添加验收'&&t.due===s.today);
+  }));
+  await main.locator('[data-view="inbox"]').click();
+  await main.locator('#main-quick-title').fill('主窗口添加');
+  await main.locator('#main-quick-title').press('Enter');
+  await main.getByText('主窗口添加',{exact:true}).waitFor();
+  assert.ok(await main.evaluate(async()=>(await window.todo.get()).tasks.some(t=>t.title==='主窗口添加'&&t.due===null)));
+  await main.locator('[data-view="today"]').click();
   await main.evaluate(() => window.todo.window('widget'));
   const widget = await findWindow('widget');
   await widget.evaluate(async () => {
@@ -91,6 +103,13 @@ async function testDesktop() {
   await main.getByText('桌面组件添加', { exact: true }).waitFor();
   const tasks = await main.evaluate(async () => (await window.todo.get()).tasks);
   assert.equal(tasks.find(task => task.title === '主窗口添加').due, null);
+  const undated = widget.getByText('主窗口添加', { exact: true });
+  assert.equal(await undated.count(), 0);
+  const allTasks = widget.getByRole('button', { name: '全部待办' });
+  await allTasks.click();
+  await undated.waitFor();
+  await allTasks.click();
+  await undated.waitFor({ state: 'detached' });
   await widget.evaluate(async () => {
     const state = await window.todo.get();
     await window.todo.act({ type: 'complete', id: state.tasks.find(task => task.title === '桌面组件添加').id });
@@ -122,28 +141,31 @@ async function testDesktop() {
   await waitForValue(main, async () => (await window.todo.get()).settings.launchAtLogin === false);
   const loginOff = await app.evaluate(({ app }) => app.getLoginItemSettings({ path: process.execPath, args: process.defaultApp ? [app.getAppPath()] : [] }).openAtLogin);
   assert.equal(loginOff, false);
-  await app.evaluate(({ BrowserWindow }) => {
+  const appliedBounds = await app.evaluate(({ BrowserWindow }) => {
     const win = BrowserWindow.getAllWindows().find(entry => entry.webContents.getURL().includes('view=main'));
     win.setBounds({ x: 140, y: 120, width: 880, height: 640 });
+    return win.getNormalBounds();
   });
-  await waitForValue(main, async () => {
+  // Windows can round a logical dimension by one pixel at fractional display scale.
+  assert.ok(Math.abs(appliedBounds.width - 880) <= 1 && Math.abs(appliedBounds.height - 640) <= 1);
+  await waitForValue(main, async expected => {
     const bounds = (await window.todo.get()).settings.windowBounds;
-    return Boolean(bounds && bounds.width === 880 && bounds.height === 640);
-  }, null, 5000);
+    return bounds && bounds.width === expected.width && bounds.height === expected.height;
+  }, appliedBounds);
   const selected = await main.evaluate(async () => (await window.todo.get()).settings);
   console.log('Two-window state, completion, appearance, pinning, startup toggle and window bounds work');
   await close();
   const reopened = await launch();
   const read = await reopened.evaluate(() => window.todo.get());
-  assert.equal(read.tasks.length, 2);
+  assert.equal(read.tasks.length, tasks.length);
   assert.equal(read.settings.tone, 'night');
   assert.equal(read.settings.widgetOpen, true);
   assert.equal(read.settings.widgetTransparent, true);
   assert.deepEqual(read.settings.widgetPosition, selected.widgetPosition);
   assert.ok(read.settings.windowBounds, 'Saved window bounds should persist');
   const boundsNow = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(entry => entry.webContents.getURL().includes('view=main')).getBounds());
-  assert.equal(boundsNow.width, 880);
-  assert.equal(boundsNow.height, 640);
+  assert.ok(Math.abs(boundsNow.width - appliedBounds.width) <= 1, JSON.stringify({boundsNow,appliedBounds,saved:read.settings.windowBounds}));
+  assert.ok(Math.abs(boundsNow.height - appliedBounds.height) <= 1);
   assert.ok(Math.abs(boundsNow.x - read.settings.windowBounds.x) <= 2);
   assert.ok(Math.abs(boundsNow.y - read.settings.windowBounds.y) <= 2);
   console.log('Relaunch reloads persisted task, widget and main window state');

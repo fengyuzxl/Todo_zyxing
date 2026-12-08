@@ -14,6 +14,7 @@ const ICON_ICO = path.join(__dirname, 'assets', 'icon.ico');
 const trayImage = () => nativeImage.createFromPath(ICON_ICO);
 const appIcon = () => nativeImage.createFromPath(ICON);
 let mainWindow, widgetWindow, tray, store, reminderTimer, widgetMoveTimer, mainBoundsTimer;
+let cloud;
 let quitting = false;
 let lastTick = 0;
 let lastDay = '';
@@ -140,6 +141,16 @@ function createMain() {
     ...windowOptions(), ...geometry, minWidth: 620, minHeight: 470,
     ...(process.platform === 'win32' ? { titleBarStyle: 'hidden', titleBarOverlay: options(store.snapshot().settings) } : {}),
   });
+  if (saved) {
+    // Constructor frame metrics and setBounds can round differently at fractional DPI.
+    mainWindow.setBounds(geometry);
+    const actual = mainWindow.getNormalBounds();
+    if (actual.width !== geometry.width || actual.height !== geometry.height) {
+      mainWindow.setBounds({ ...geometry,
+        width: Math.max(620, 2 * geometry.width - actual.width),
+        height: Math.max(470, 2 * geometry.height - actual.height) });
+    }
+  }
   const saveBoundsSoon = () => {
     clearTimeout(mainBoundsTimer);
     mainBoundsTimer = setTimeout(saveMainBounds, 300);
@@ -258,10 +269,15 @@ function sender(event) {
 }
 
 function registerIpc() {
+  ipcMain.handle('todo:cloud',async(event,action,key)=>{
+    if(sender(event)!==mainWindow)throw Error('请在主窗口管理账号');
+    return cloud.configure(action,key);
+  });
   ipcMain.handle('todo:get', event => { sender(event); return store.snapshot(); });
   ipcMain.handle('todo:act', (event, action) => {
     sender(event);
     store.dispatch(action);
+    if(action.type!=='settings')cloud.schedule();
     return sendState();
   });
   ipcMain.handle('todo:window', (event, action) => {
@@ -303,6 +319,7 @@ async function chooseBackup(win, mode) {
   });
   if (decision.response !== 1) return { ok: false, message: '' };
   store.restoreBackup(backup);
+  cloud.schedule();
   sendState();
   return { ok: true, message: '已恢复备份，原数据也已保存一份副本。' };
 }
@@ -319,13 +336,18 @@ else {
     if (store && widgetWindow?.isVisible()) try { saveWidgetPosition(); } catch (error) { console.error(error); }
   });
   app.whenReady().then(() => {
-    try { store = createStore(app.getPath('userData')); }
+    try { store = createStore(require('./desktop-sync.cjs').storeDirectory(app.getPath('userData'))); }
     catch (error) {
       dialog.showErrorBox('无法打开拾焰数据', `${error.message}\n原数据没有改动。数据目录：${app.getPath('userData')}`);
       app.quit();
       return;
     }
     Menu.setApplicationMenu(null);
+    cloud = require('./desktop-sync.cjs')(app.getPath('userData'),store,require('electron').safeStorage,sendState,require('electron').net.fetch,
+      room=>{if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send('todo:sync-room',room);}, next=>{store=next;});
+    cloud.run();
+    setInterval(()=>cloud.run(),60000).unref();
+    powerMonitor.on('resume',()=>cloud.run());
     registerIpc();
     installTray();
     applyLoginItem(store.snapshot().settings);

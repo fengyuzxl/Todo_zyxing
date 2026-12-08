@@ -2,10 +2,17 @@
 
 const api = window.todo;
 const mode = new URLSearchParams(location.search).get('view') === 'widget' ? 'widget' : 'main';
+if(mode==='main'){
+  const watch=ShiyanHosted.watch(()=>{void api.cloud('signal');});
+  api.onSyncRoom(watch);
+  window.addEventListener('online',()=>{void api.cloud('signal');});
+  void api.cloud('status').then(status=>watch(status.room));
+}
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 const PRIORITY = { high: 0, normal: 1, low: 2 };
 const byId = id => document.getElementById(id);
 let state = null;
+let widgetShowAll = false;
 let view = { type: 'today', id: null };
 let searchOpen = false;
 let searchQuery = '';
@@ -226,17 +233,26 @@ function emptyNode(title, copy, action = null) {
     action);
 }
 
-function groupsForView(tasks) {
+function isTodayTask(task) {
+  if (task.due && task.due <= state.today) return true;
+  if (task.repeat !== 'daily') return false;
+  const previous = task.generatedFrom && state.tasks.find(item => item.id === task.generatedFrom);
+  const todayStart = Date.parse(`${state.today}T00:00:00`);
+  return !(previous && previous.doneAt >= todayStart);
+}
+
+function groupsForView(tasks, { includeDailyToday = false } = {}) {
   const today = state.today;
-  const overdue = tasks.filter(task => task.due && task.due < today).sort(sortOpen);
-  const dueToday = tasks.filter(task => task.due === today).sort(sortOpen);
-  const later = tasks.filter(task => task.due && task.due > today).sort((a, b) => a.due.localeCompare(b.due) || sortOpen(a, b));
+  const isDailyToday = task => includeDailyToday && task.repeat === 'daily' && isTodayTask(task);
+  const overdue = tasks.filter(task => task.due && task.due < today && !isDailyToday(task)).sort(sortOpen);
+  const dueToday = tasks.filter(task => task.due === today || isDailyToday(task)).sort(sortOpen);
+  const later = tasks.filter(task => task.due && task.due > today && !isDailyToday(task)).sort((a, b) => a.due.localeCompare(b.due) || sortOpen(a, b));
   const undated = tasks.filter(task => !task.due).sort(sortOpen);
   return { overdue, dueToday, later, undated };
 }
 
 function mainGroups(tasks) {
-  const { overdue, dueToday, later, undated } = groupsForView(tasks);
+  const { overdue, dueToday, later, undated } = groupsForView(tasks, { includeDailyToday: view.type === 'today' });
   const nodes = [];
   if (view.type === 'inbox') {
     if (undated.length) nodes.push(groupNode('未安排日期', undated));
@@ -284,7 +300,7 @@ function mainGroups(tasks) {
       .filter(task => !task.deletedAt && task.doneAt && task.doneAt >= todayStart)
       .sort((a, b) => b.doneAt - a.doneAt);
     if (doneToday.length) nodes.push(groupNode('今天完成', doneToday, { className: 'completed-group', compact: true }));
-    if (!nodes.length) nodes.push(emptyNode('今天没有待办', '在下方快速添加也会先进入收件箱，记得为它安排日期。'));
+    if (!nodes.length) nodes.push(emptyNode('今天没有待办', '在这里添加待办，日期会自动设为今天。'));
     return nodes;
   }
   if (overdue.length) nodes.push(groupNode('已逾期', overdue, { className: 'overdue' }));
@@ -297,7 +313,7 @@ function mainGroups(tasks) {
 
 function taskListForView() {
   const open = openTasks();
-  if (view.type === 'today') return open.filter(task => task.due && task.due <= state.today);
+  if (view.type === 'today') return open.filter(isTodayTask);
   if (view.type === 'inbox') return open.filter(task => !task.due);
   if (view.type === 'upcoming') return open.filter(task => task.due && task.due > state.today);
   if (view.type === 'list') return open.filter(task => task.listId === view.id);
@@ -451,7 +467,7 @@ function reviewStats() {
   const onTime = dueDone.filter(task => localDayOf(new Date(task.doneAt)) <= task.due).length;
   const rate = dueDone.length ? Math.round((onTime / dueDone.length) * 100) : null;
   const todayDone = counts[counts.length - 1];
-  const todayOpen = openTasks().filter(task => task.due && task.due <= state.today).length;
+  const todayOpen = openTasks().filter(isTodayTask).length;
   return {
     days: days.map((day, index) => ({
       day,
@@ -587,7 +603,7 @@ function render() {
   byId('main-date').textContent = dateHeadline();
   byId('page-title').textContent = viewTitle();
   byId('main-summary').textContent = summaryText(tasks);
-  byId('today-count').textContent = String(countOpen(task => task.due && task.due <= state.today));
+  byId('today-count').textContent = String(countOpen(isTodayTask));
   byId('inbox-count').textContent = String(countOpen(task => !task.due));
   byId('edit-list').hidden = view.type !== 'list';
   renderLists();
@@ -652,15 +668,19 @@ function renderWidget() {
   byId('widget-date').textContent = shortDate(state.today);
   byId('widget-load').hidden = true;
   byId('widget-content').hidden = false;
-  const open = openTasks().filter(task => task.due && task.due <= state.today).sort(sortOpen);
-  const overdue = open.filter(task => task.due < state.today);
-  const today = open.filter(task => task.due === state.today);
+  const open = openTasks();
+  const { overdue, dueToday, later, undated } = groupsForView(open, { includeDailyToday: !widgetShowAll });
+  byId('widget-title').textContent = widgetShowAll ? '全部' : '今天';
+  byId('widget-all').setAttribute('aria-pressed', String(widgetShowAll));
   const nodes = [];
   if (overdue.length) nodes.push(groupNode('已逾期', overdue, { className: 'overdue', widget: true }));
-  if (today.length) nodes.push(groupNode('今天到期', today, { widget: true }));
-  if (!nodes.length) nodes.push(emptyNode('今天没有待办', '在下面添加一项。'));
+  if (dueToday.length) nodes.push(groupNode('今天到期', dueToday, { widget: true }));
+  if (widgetShowAll && later.length) nodes.push(groupNode('之后', later, { widget: true }));
+  if (widgetShowAll && undated.length) nodes.push(groupNode('未安排日期', undated, { widget: true }));
+  if (!nodes.length) nodes.push(emptyNode(widgetShowAll ? '没有未完成的待办' : '今天没有待办', '在下面添加一项。'));
+  const count = widgetShowAll ? open.length : overdue.length + dueToday.length;
   byId('widget-groups').replaceChildren(...nodes);
-  byId('widget-count').textContent = open.length ? `${open.length} 项待办` : '';
+  byId('widget-count').textContent = count ? `${count} 项待办` : '';
   const missed = missedTasks().length;
   byId('widget-missed').hidden = !missed;
   byId('widget-missed-text').textContent = `${missed} 项提醒已错过`;
@@ -924,12 +944,12 @@ async function quickAdd(form) {
   const input = byId(widget ? 'widget-quick-title' : 'main-quick-title');
   const title = input.value.trim();
   if (!title) { input.focus(); return; }
-  const task = { title, due: widget ? state.today : null };
+  const task = { title, due: widget || view.type === 'today' ? localDayOf(new Date()) : null };
   if (!widget && view.type === 'list') task.listId = view.id;
   try {
     await act({ type: 'add', task }, { quiet: true });
     input.value = '';
-    showToast(widget ? '已加入今天' : task.listId ? '已加入清单，未设置日期' : '已加入收件箱');
+    showToast(task.due ? '已加入今天' : task.listId ? '已加入清单，未设置日期' : '已加入收件箱');
   } catch (error) {
     showToast(error.message || '添加失败，请再试一次。', { error: true });
   }
@@ -977,10 +997,38 @@ function bind() {
     event.preventDefault();
     void quickAdd(event.currentTarget);
   });
+  const syncButton = byId('sync-now');
+  syncButton.onclick = async () => {
+    syncButton.disabled = true;
+    const label = syncButton.querySelector('span');
+    label.textContent = '正在同步…';
+    try {
+      let result = await api.cloud('refresh');
+      let decisions=[];
+      while(result.conflicts?.length){
+        const choices=await ShiyanConflict.choose(result.conflicts,'这台电脑');
+        if(!choices)return;
+        decisions=choices.concat(decisions);
+        result=await api.cloud('resolve',decisions);
+      }
+      if (result.error) throw Error(result.error);
+      showToast('已同步');
+    } catch (error) {
+      showToast(error.message.replace(/^Error invoking remote method .*?: Error: /, ''), {error:true});
+    } finally {
+      syncButton.disabled = false;
+      label.textContent = '立即同步';
+    }
+  };
   byId('add-details').addEventListener('click', () => openTaskDialog(null));
   byId('add-list').addEventListener('click', () => openListDialog(null));
   byId('edit-list').addEventListener('click', () => { if (currentList()) openListDialog(currentList().id); });
   byId('open-widget').addEventListener('click', () => { void api.window('widget'); });
+  byId('widget-all').addEventListener('click', () => {
+    widgetShowAll = !widgetShowAll;
+    byId('widget-scroll').scrollTop = 0;
+    renderWidget();
+  });
   byId('transparent-widget').addEventListener('click', () => { void updateSettings({ widgetTransparent: !state.settings.widgetTransparent }); });
   byId('pin-widget').addEventListener('click', () => { void updateSettings({ topmost: !state.settings.topmost }); });
   byId('hide-widget').addEventListener('click', () => { void api.window('hide'); });
@@ -994,6 +1042,29 @@ function bind() {
     void updateSettings({ role, tone });
   });
   byId('setting-widget-transparent').addEventListener('change', event => { void updateSettings({ widgetTransparent: event.target.checked }); });
+  const accountForm = byId('account-form');
+  const accountStatus = byId('cloud-status');
+  async function accountAction(action) {
+    const password = byId('account-password');
+    const name = byId('account-name');
+    const controls = [...accountForm.elements, byId('cloud-off')];
+    controls.forEach(control => control.disabled = true);
+    try {
+      const result = await api.cloud(action, {username:name.value.trim(),password:password.value});
+      if(action !== 'status') password.value = '';
+      accountForm.hidden = result.enabled && !result.error;
+      byId('cloud-off').hidden = !result.enabled;
+      byId('account-hint').textContent = result.enabled ? '当前账号 · ' + result.username : '两端登录同一账号，待办自动更新。首次登录会合并这台电脑上的待办。';
+      accountStatus.textContent = result.error || (result.enabled ? '已开启自动同步' : '当前仅保存在本机');
+    } catch(e) { accountStatus.textContent = e.message; }
+    finally { controls.forEach(control => control.disabled = false); }
+  }
+  accountForm.onsubmit = event => {
+    event.preventDefault();
+    void accountAction(event.submitter?.value === 'register' ? 'register' : 'login');
+  };
+  byId('cloud-off').onclick = () => accountAction('logout');
+  void accountAction('status');
   byId('setting-topmost').addEventListener('change', event => { void updateSettings({ topmost: event.target.checked }); });
   byId('setting-launch-at-login').addEventListener('change', event => { void updateSettings({ launchAtLogin: event.target.checked }); });
   byId('export-backup').addEventListener('click', () => { void runBackup('export'); });

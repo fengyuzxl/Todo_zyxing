@@ -1,0 +1,5 @@
+<resources>
+    <style name="ShiyanTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#20221f</item>
+    </style>
+</resources>

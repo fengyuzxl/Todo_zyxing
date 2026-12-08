@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src wss://vnlgknvjefcjcfluqnun.supabase.co; base-uri 'none'; form-action 'none'">
   <title>拾焰</title>
   <link rel="stylesheet" href="./ui.css">
-  <script defer src="./ui.js"></script>
+  <script defer src="./managed-realtime.js"></script><link rel="stylesheet" href="./conflict-dialog.css"><script defer src="./conflict-dialog.js"></script><script defer src="./ui.js"></script>
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -70,6 +70,7 @@
         </div>
         <nav class="rail-foot" aria-label="管理">
           <ul class="menu">
+            <li><button type="button" id="sync-now"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M5 9a7.5 7.5 0 0 1 12.5-3l2.5 4M4 14l2.5 4A7.5 7.5 0 0 0 19 15"/></svg><span>立即同步</span></button></li>
             <li><button type="button" data-view="trash"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span>回收站</span></button></li>
             <li><button type="button" data-view="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>设置</span></button></li>
           </ul>
@@ -143,6 +144,18 @@
                 <label class="check-setting"><input id="setting-launch-at-login" type="checkbox"><span>登录 Windows 时自动启动拾焰</span></label>
                 <p class="section-note">启动后留在托盘并继续接收提醒。移动应用文件夹后如果失效，请重新开启。</p>
               </section>
+              <section class="settings-section" aria-labelledby="cloud-title">
+                <h2 id="cloud-title">拾焰账号</h2>
+                <p id="account-hint">两端登录同一账号，待办自动更新。首次登录会合并这台电脑上的待办。</p>
+                <form id="account-form">
+                  <label>账号名 <input id="account-name" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" placeholder="如 shiyan_zyxing"></label>
+                  <label>密码 <input id="account-password" required minlength="8" type="password" autocomplete="current-password"></label>
+                  <button class="button secondary" type="submit">登录并同步</button>
+                  <button class="text-button" type="submit" value="register">注册新账号</button>
+                </form>
+                <button type="button" class="text-button" id="cloud-off" hidden>退出账号</button>
+                <p id="cloud-status" role="status"></p>
+              </section>
               <section class="settings-section" aria-labelledby="backup-title">
                 <h2 id="backup-title">本地备份</h2>
                 <p class="section-note">待办保存在本机。更换电脑前，可以先导出备份。</p>
@@ -168,7 +181,7 @@
           <button class="icon-button" type="button" id="hide-widget" aria-label="关闭桌面组件" title="关闭桌面组件"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
       </div>
-      <div class="widget-date"><h1 id="widget-title">今天</h1><time id="widget-date"></time></div>
+      <div class="widget-date"><h1 id="widget-title">今天</h1><time id="widget-date"></time><button class="text-button widget-view-switch" type="button" id="widget-all" aria-pressed="false">全部待办</button></div>
       <svg class="widget-motif mark" aria-hidden="true"><use class="yue-art" href="#i-flame"/><use class="hong-art" href="#i-fox-knot"/></svg>
     </header>
     <div id="widget-load" class="empty" aria-live="polite">正在打开待办…</div>

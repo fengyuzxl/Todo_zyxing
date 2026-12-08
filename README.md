@@ -2,16 +2,27 @@
 
 [![Tests](https://github.com/fengyuzxl/Todo_zyxing/actions/workflows/test.yml/badge.svg)](https://github.com/fengyuzxl/Todo_zyxing/actions/workflows/test.yml)
 
-拾焰是一款面向 Windows 的离线个人待办应用。它不依赖账号或云服务，任务、设置和提醒数据都只保存在本机。
+拾焰是一款可离线使用的个人待办应用。手机和电脑登录同一拾焰账号后，会自动同步任务与清单。
+
+**下载安装**　[Android 0.5.3 · APK](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.3/shiyan_zyxing.apk)　·　[Windows 0.4.4 · EXE](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.3/Shiyan-Setup-0.4.4.exe)
+
+## Android
+
+在右上角点「＋ 添加待办」。今天的进度下方可以直接打开日历、我的清单、七日复盘和回收站。底部「其他」集中放置账号、桌面小组件、配色、通知和备份。清空回收站前会显示将永久删除的总项数。
+
+| 今天首页 | 其他与设置 | 清空回收站 |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/android-today.png" alt="今天首页，右上角添加待办，底部右侧为其他"> | <img src="docs/screenshots/android-other.png" alt="其他面板，含账号、桌面小组件、外观、通知和备份"> | <img src="docs/screenshots/android-trash.png" alt="清空回收站前确认永久删除两项示例待办"> |
+
+## Windows
 
 <p align="center">
-  <img src="docs/screenshots/today.png" alt="今天" width="100%">
+  <img src="docs/screenshots/today.png" alt="Windows 今天视图，侧栏可立即同步，任务按状态分组" width="100%">
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/calendar.png" alt="日历" width="49%">
-  <img src="docs/screenshots/review.png" alt="复盘" width="49%">
-</p>
+| 日历 | 七日复盘 |
+| :---: | :---: |
+| <img src="docs/screenshots/calendar.png" alt="按月浏览任务并查看当天安排"> | <img src="docs/screenshots/review.png" alt="过去七天的完成数量和趋势"> |
 
 ## 界面配色
 
@@ -27,20 +38,30 @@
 
 ## 功能
 
-- **今天**：汇总逾期与当天任务，快速添加、完成、编辑和删除。
+- **今天**：汇总逾期、当天到期与当天应做的每日重复任务，快速添加、完成、编辑和删除。
 - **收件箱**：没有安排日期的任务先进入收件箱。
 - **日历**：月视图浏览任务，选中日期后可查看当天任务、快速添加或添加详细任务。
 - **复盘**：近 7 天完成数、按时完成率、今日完成，以及按完成时间统计的趋势图。
 - **重复任务**：支持每日、每周重复；完成时只保留一个后续实例，撤销完成会回退未修改的后续实例。
 - **提醒**：独立的提醒时间；应用运行期间发送 Windows 通知，错过的提醒在回到应用时统一提示。
-- **桌面组件**：独立小窗显示今天和逾期任务，支持快速添加、勾选完成、拖动、位置记忆、可选置顶和半透明背景。组件右上角的半圆按钮和主窗口设置均可切换透明背景，偏好会自动保存。
+- **桌面组件**：独立小窗默认显示今天和逾期任务，可切换查看全部未完成任务，支持快速添加、勾选完成、拖动、位置记忆、可选置顶和半透明背景。组件右上角的半圆按钮和主窗口设置均可切换透明背景，偏好会自动保存。
 - **回收站与备份**：软删除可恢复；支持 JSON 导出／导入，导入前校验格式并保留原数据副本。
 - **外观**：东方月初与涂山红红两种角色意象，各含五套配色，主窗口与桌面组件同步。
 - **桌面集成**：托盘常驻、开机自启、主窗口位置记忆。
 
+## 手机与电脑同步
+
+Android 底部导航点「其他 → 添加桌面小组件」，按系统提示添加「拾焰 · 今日待办」。组件展示当天与逾期待办、每日重复任务和今日进度。点标题查看任务，点「＋」添加今天的待办，点「全部待办」浏览完整列表。小米桌面也可双指捏合，进入「添加小部件 → 全部应用 → 安卓小部件」，找到拾焰后拖到桌面。
+
+在 Windows 的「设置 → 拾焰账号」或 Android 底部导航的「其他 → 拾焰账号」输入账号名和密码，在一台设备点「注册新账号」，另一台使用相同凭据点「登录并同步」。首次登录会把本机的旧待办和清单合并进该账号。账号名支持 3–32 位英文字母、数字和下划线，密码至少 8 位。请保存好密码，当前版本没有自助找回入口。
+
+前台联网时，两端自动接收变更并合并待办。要主动检查更新，可在手机待办列表顶部下拉并松手，或点击电脑左侧的「立即同步」。离线修改保存在本机，重连后会补齐。手机也会登记每天一次的联网后台任务，执行时间由 Android 调度。退出账号会切回访客空间，重新登录可继续使用原账号的本地记录。
+
 ## 安装
 
-从 [Releases](../../releases) 下载最新的 `Shiyan-Setup-<version>.exe`，按向导安装。安装范围默认为当前用户，可选择安装目录，并创建桌面和开始菜单快捷方式。
+Android 下载发布页内的 `shiyan_zyxing.apk`，打开安装包即可安装或覆盖升级。
+
+Windows 从 [Releases](https://github.com/fengyuzxl/Todo_zyxing/releases) 下载 `Shiyan-Setup-<version>.exe`，按向导安装。安装范围默认为当前用户，可选择安装目录，并创建桌面和开始菜单快捷方式。
 
 安装包目前没有代码签名证书，Windows SmartScreen 可能提示“未知发布者”。选择“更多信息 → 仍要运行”即可；如介意，可从源码构建。
 
@@ -49,7 +70,7 @@
 ## 数据与隐私
 
 - 数据文件：`%APPDATA%\拾焰\tasks.json`
-- 应用不发起网络请求，不包含账号、统计或云同步功能。
+- 登录后通过 HTTPS 与该账号的托管空间交换待办和清单。
 - 备份文件由用户手动选择位置导出；导入失败不会覆盖当前数据。
 - 卸载应用不会自动删除数据文件，如需彻底清理请手动删除上述目录。
 

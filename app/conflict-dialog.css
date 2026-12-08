@@ -1,0 +1,10 @@
+.conflict-dialog {max-width:min(100%,32rem);overflow:auto}
+.conflict-dialog h2 {margin:0 0 16px}
+.conflict-dialog fieldset {margin:0 0 16px;border:0;padding:0;min-width:0}
+.conflict-dialog legend {font-weight:650;margin-bottom:6px;max-width:100%;overflow-wrap:anywhere}
+.conflict-dialog label {box-sizing:border-box;display:grid;grid-template-columns:20px 1fr;gap:2px 8px;align-items:center;margin:5px 0;padding:8px 10px;min-height:44px;border:1px solid var(--line,var(--edge));border-radius:8px;color:inherit;cursor:pointer}
+.conflict-dialog label:has(input:checked) {border-color:var(--accent);background:var(--tint,var(--selected))}
+.conflict-dialog input[type=radio] {grid-row:span 2;width:16px;height:16px;padding:0;margin:0;accent-color:var(--accent)}
+.conflict-dialog label strong {font-size:13px}
+.conflict-dialog label span {white-space:pre-wrap;overflow-wrap:anywhere}
+.conflict-dialog footer {position:static;display:flex;justify-content:flex-end;gap:8px;padding:10px 0 0;background:none;border:0}

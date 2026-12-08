@@ -55,11 +55,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $version = node -p "require('./package.json').version"
-          $tag = "v$version"
-          $installer = Get-ChildItem release -Filter '*-Setup-*.exe' | Where-Object { $_.Name -notlike '*__uninstaller*' } | Select-Object -First 1 -ExpandProperty FullName
-          $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLower()
-          "$hash  $(Split-Path $installer -Leaf)" | Set-Content -Encoding utf8 release/SHA256SUMS.txt
-          gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) { gh release delete $tag --yes }
-          gh release create $tag $installer release/SHA256SUMS.txt --title "拾焰 $version" --generate-notes
+          $windows = node -p "require('./package.json').version"
+          [xml]$manifest = Get-Content android/AndroidManifest.xml -Raw
+          $android = $manifest.manifest.GetAttribute('versionName', 'http://schemas.android.com/apk/res/android')
+          $tag = "v$android"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) { throw "Release tag must match Android $android" }
+          $assets = @("release/Shiyan-Setup-$windows.exe", "downloads/shiyan_zyxing.apk")
+          $assets | ForEach-Object {
+            $hash = (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower()
+            "$hash  $(Split-Path $_ -Leaf)"
+          } | Set-Content -Encoding utf8 release/SHA256SUMS.txt
+          gh release create $tag @assets release/SHA256SUMS.txt --verify-tag --title "拾焰 · Android $android / Windows $windows" --notes "Android 新版将添加待办移至右上角，设置位于底部「其他」。首页展示四个常用入口，回收站支持清空。两端登录同一账号即可同步。"
