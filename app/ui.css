@@ -324,6 +324,9 @@ button.task-name:hover { color: var(--accent); }
 }
 .settings-section { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--edge); }
 .settings-section h2 { margin: 0 0 4px; }
+.widget-options, #mist-opacity { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+#mist-opacity { margin-inline-start: 20px; font-size: 12px; }
+#mist-opacity-label { color: var(--muted); }
 .check-setting { display: inline-flex; gap: 7px; align-items: center; min-height: 29px; cursor: pointer; font-size: 12px; }
 .check-setting input { margin: 0; }
 .button-line { display: flex; flex-wrap: wrap; gap: 7px; }

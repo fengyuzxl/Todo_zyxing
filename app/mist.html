@@ -10,14 +10,22 @@
     filter:drop-shadow(0 3px 5px #1f304029);
     --paper:#fff3e1; --shade:#ede2da; --rim:#788eaa;
   }
-  .cloud { width:100%; height:100%; overflow:visible; display:block }
+  .cloud { width:100%; height:100%; overflow:visible; display:block; opacity:.7 }
+  [data-opacity="100"] .cloud { opacity:1 }
+  [data-opacity="0"] .cloud { opacity:0 }
   .plan {
     position:absolute; inset:50% 13% auto; transform:translateY(-50%);
     font:600 16px/1.4 "Microsoft YaHei UI", sans-serif; text-align:center;
-    color:#303042; text-wrap:balance; overflow-wrap:anywhere;
+    color:#211d28; text-wrap:balance; overflow-wrap:anywhere;
     display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
   }
-  .drift { left:0; opacity:.92 }
+  /* The desktop behind a click-through window can change from light to dark at any moment. */
+  [data-opacity="0"] .plan {
+    -webkit-text-stroke:3px #fffdf8; paint-order:stroke fill;
+    text-shadow:0 1px 3px #16122480, 0 0 5px #fffdf8;
+    padding:0 2px;
+  }
+  .drift { left:0 }
   [data-lane="1"] { --paper:#edf7ff; --shade:#d8e6f3 }
   [data-lane="2"] { --paper:#ffefea; --shade:#efdbd8; --rim:#ac7b78 }
   .pair {
@@ -34,9 +42,13 @@
   .pair .cloud { position:relative; z-index:-1 }
   .pair .plan { font-size:17px }
   @media (max-width:540px) {
-    .pair { right:50%; transform:translateX(50%); --portrait:72px }
-    .pair::before { right:70%; bottom:74% }
-    .pair::after { left:70%; bottom:74% }
+    .pair {
+      --portrait:clamp(44px, 17vw, 82px);
+      width:min(320px, calc(100vw - 2 * var(--portrait) + 20px));
+      right:50%; transform:translateX(50%);
+    }
+    .pair::before { right:calc(100% - 22px) }
+    .pair::after { left:calc(100% - 22px) }
   }
 </style>
 <template>

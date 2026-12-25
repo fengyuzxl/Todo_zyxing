@@ -136,9 +136,17 @@
               </fieldset>
               <section class="settings-section" aria-labelledby="widget-setting-title">
                 <h2 id="widget-setting-title">桌面组件</h2>
-                <label class="check-setting"><input id="setting-widget-transparent" type="checkbox"><span>桌面组件使用半透明背景</span></label>
+                <div class="widget-options">
+                  <label class="check-setting"><input id="setting-widget-transparent" type="checkbox"><span>桌面组件使用半透明背景</span></label>
+                  <label class="check-setting"><input id="setting-topmost" type="checkbox"><span>让桌面组件始终置顶</span></label>
+                </div>
                 <label class="check-setting"><input id="mist" type="checkbox"><span>浮云 · 让未完成的计划飘过桌面</span></label>
-                <label class="check-setting"><input id="setting-topmost" type="checkbox"><span>让桌面组件始终置顶</span></label>
+                <div id="mist-opacity" role="radiogroup" aria-labelledby="mist-opacity-label">
+                  <span id="mist-opacity-label">浮云背景</span>
+                  <label class="check-setting"><input type="radio" name="mist-opacity" value="100">不透明</label>
+                  <label class="check-setting"><input type="radio" name="mist-opacity" value="70" checked>半透明</label>
+                  <label class="check-setting"><input type="radio" name="mist-opacity" value="0">全透明</label>
+                </div>
               </section>
               <section class="settings-section" aria-labelledby="startup-title">
                 <h2 id="startup-title">启动</h2>

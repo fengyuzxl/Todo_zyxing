@@ -699,6 +699,7 @@ function syncSettings() {
   for (const input of document.querySelectorAll('input[name="preset"]')) input.checked = input.value === preset;
   byId('setting-widget-transparent').checked = state.settings.widgetTransparent;
   byId('mist').checked = !!state.settings.mist;
+  for (const input of document.querySelectorAll('input[name="mist-opacity"]')) input.checked = Number(input.value) === state.settings.mistOpacity;
   byId('setting-topmost').checked = state.settings.topmost;
   byId('setting-launch-at-login').checked = state.settings.launchAtLogin;
 }
@@ -960,6 +961,7 @@ async function updateSettings(settings) {
   try {
     await act({ type: 'settings', settings }, { quiet: true });
   } catch (error) {
+    syncSettings();
     showToast(error.message || '设置未能保存', { error: true });
   }
 }
@@ -1043,6 +1045,8 @@ function bind() {
     void updateSettings({ role, tone });
   });
   byId('setting-widget-transparent').addEventListener('change', event => { void updateSettings({ widgetTransparent: event.target.checked }); });
+  byId('mist').addEventListener('change', event => { void updateSettings({ mist: event.target.checked }); });
+  byId('mist-opacity').addEventListener('change', event => { void updateSettings({ mistOpacity: Number(event.target.value) }); });
   const accountForm = byId('account-form');
   const accountStatus = byId('cloud-status');
   async function accountAction(action) {
@@ -1066,7 +1070,6 @@ function bind() {
   };
   byId('cloud-off').onclick = () => accountAction('logout');
   void accountAction('status');
-  byId('mist').addEventListener('change', e => void updateSettings({mist:e.target.checked}));
   byId('setting-topmost').addEventListener('change', event => { void updateSettings({ topmost: event.target.checked }); });
   byId('setting-launch-at-login').addEventListener('change', event => { void updateSettings({ launchAtLogin: event.target.checked }); });
   byId('export-backup').addEventListener('click', () => { void runBackup('export'); });

@@ -51,10 +51,31 @@ test('persists tasks, lists, date-only values, and appearance across restarts', 
   assert.equal(reopened.today, '2026-12-04');
   assert.equal(reopened.tasks[0].due, null);
   assert.equal(reopened.tasks[1].due, '2026-12-03');
-  assert.deepEqual(reopened.settings, { role: 'hong', tone: 'night', mist: true, widgetOpen: true, topmost: true, widgetTransparent: true, widgetPosition: { x: 18, y: 25 }, launchAtLogin: false, windowBounds: null });
+  assert.deepEqual(reopened.settings, { role: 'hong', tone: 'night', mist: true, mistOpacity: 70, widgetOpen: true, topmost: true, widgetTransparent: true, widgetPosition: { x: 18, y: 25 }, launchAtLogin: false, windowBounds: null });
   assert.equal(reopened.lists[0].name, '工作');
   assert.throws(() => add(store, { title: '不可能的日期', due: '2026-02-30' }), /日期/);
   assert.throws(() => add(store, { title: '无日期重复', repeat: 'daily' }), /日期/);
+});
+
+test('mist opacity defaults for older settings and persists independently of both switches', t => {
+  const { dir, store, clock } = fixture(t);
+  const legacy = store.snapshot();
+  delete legacy.settings.mistOpacity;
+  legacy.settings.widgetTransparent = true;
+  fs.writeFileSync(path.join(dir, 'tasks.json'), JSON.stringify(legacy));
+  const restored = createStore(dir, clock);
+  assert.equal(restored.snapshot().settings.mistOpacity, 70);
+  const setOpacity = mistOpacity => restored.dispatch({ type: 'settings', settings: { mistOpacity } });
+  for (const value of [100, 70, 0]) {
+    setOpacity(value);
+    const { settings } = createStore(dir, clock).snapshot();
+    assert.equal(settings.mistOpacity, value);
+    assert.equal(settings.mist, false);
+    assert.equal(settings.widgetTransparent, true);
+  }
+  for (const value of [null, false, '70', -1, 50, 101]) assert.throws(() => setOpacity(value), /透明度/);
+  restored.dispatch({ type: 'settings', settings: { mist: true, widgetTransparent: false } });
+  assert.equal(createStore(dir, clock).snapshot().settings.mistOpacity, 0);
 });
 
 test('weekly completion skips missed weeks, preserves reminder time, and undo removes only the pristine successor', t => {

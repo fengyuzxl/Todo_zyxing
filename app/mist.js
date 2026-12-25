@@ -83,7 +83,9 @@ function relayout() {
   render();
 }
 window.addEventListener('plans', e => {
-  titles = new Map(JSON.parse(e.detail).map(t => [t.id, t.title]));
+  const { tasks, opacity } = JSON.parse(e.detail);
+  document.documentElement.dataset.opacity = String(opacity);
+  titles = new Map(tasks.map(t => [t.id, t.title]));
   render();
 });
 window.addEventListener('resize', relayout);
