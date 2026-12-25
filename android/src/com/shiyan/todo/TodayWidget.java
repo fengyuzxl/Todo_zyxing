@@ -17,10 +17,7 @@ import android.util.SizeF;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -44,6 +41,7 @@ public final class TodayWidget extends AppWidgetProvider {
         return manager.isRequestPinAppWidgetSupported() &&
             manager.requestPinAppWidget(new ComponentName(context,TodayWidget.class),null,null);
     }
+    private static String rendered;
     @Override public void onReceive(Context context,Intent intent){
         String action=intent.getAction();
         if(!(CHANGED.equals(action)||AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(action)||
@@ -58,91 +56,88 @@ public final class TodayWidget extends AppWidgetProvider {
                 AppWidgetManager manager=AppWidgetManager.getInstance(context);
                 int[] ids=manager.getAppWidgetIds(new ComponentName(context,TodayWidget.class));
                 if(ids.length==0)return;
-                Snapshot snapshot;
+                CloudTasks snapshot;
+                String signature;
                 try(TodayActivity.Store store=new TodayActivity.Store(context)){
                     JSONObject wrapper=new JSONObject(store.load());
                     JSONObject data=wrapper.optJSONObject("data");
-                    snapshot=new Snapshot(LocalDate.now(),(data==null?wrapper:data).getJSONArray("tasks"));
+                    JSONArray tasks=(data==null?wrapper:data).getJSONArray("tasks");
+                    LocalDate day=LocalDate.now();
+                    // Cloud acknowledgements alone must not return the flipper to its first title.
+                    signature=day+"|"+tasks.toString();
+                    if(CHANGED.equals(action)&&signature.equals(rendered))return;
+                    snapshot=new CloudTasks(day,tasks);
                 }
                 for(int id:ids)manager.updateAppWidget(id,views(context,snapshot,manager.getAppWidgetOptions(id)));
+                rendered=signature;
             }catch(Exception e){android.util.Log.w("Shiyan","Widget update unavailable",e);}
             finally{work.finish();}
         });
     }
-    static final class Snapshot {
-        final LocalDate day;
-        final ArrayList<JSONObject> open=new ArrayList<>();
-        int done;
-        Snapshot(LocalDate day,JSONArray tasks)throws org.json.JSONException{
-            this.day=day;
-            String iso=day.toString();
-            long midnight=day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
-            Map<String,Long> completed=new HashMap<>();
-            for(int i=0;i<tasks.length();i++){
-                JSONObject task=tasks.getJSONObject(i);
-                if(!task.isNull("doneAt"))completed.put(task.optString("id"),task.getLong("doneAt"));
-            }
-            for(int i=0;i<tasks.length();i++){
-                JSONObject task=tasks.getJSONObject(i);
-                if(!task.isNull("deletedAt"))continue;
-                if(!task.isNull("doneAt")){
-                    if(task.getLong("doneAt")>=midnight)done++;
-                    continue;
-                }
-                boolean daily="daily".equals(task.optString("repeat")) &&
-                    completed.getOrDefault(task.optString("generatedFrom"),0L)<midnight;
-                if(daily||(!task.isNull("due")&&task.getString("due").compareTo(iso)<=0))open.add(task);
-            }
-            open.sort(Comparator.comparing((JSONObject t)->t.isNull("due")?iso:t.optString("due"))
-                .thenComparingLong(t->t.optLong("createdAt")));
-        }
-    }
-
     private static PendingIntent target(Context c,String scheme,String route){
         Intent intent=new Intent(c,TodayActivity.class).setData(Uri.fromParts(scheme,route,null))
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(c,0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    static RemoteViews views(Context c,Snapshot data,Bundle options){
-        // Padding, ring and illustration take 155dp. Reserve the rest for scaled date/count text.
-        int pairWidth=155+Math.round(95*Math.max(1f,c.getResources().getConfiguration().fontScale));
-        if(Build.VERSION.SDK_INT>=31){
+    static RemoteViews views(Context c,CloudTasks data,Bundle options){
+        int width=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,0);
+        float scale=Math.max(1f,c.getResources().getConfiguration().fontScale);
+        int pairWidth=132+Math.round(112*scale);
+        if(Build.VERSION.SDK_INT>=31 && options.containsKey(AppWidgetManager.OPTION_APPWIDGET_SIZES)){
             Map<SizeF,RemoteViews> sizes=new HashMap<>();
-            sizes.put(new SizeF(100,90),layout(c,data,1,false));
-            sizes.put(new SizeF(128,157),layout(c,data,2,false));
-            sizes.put(new SizeF(128,220),layout(c,data,4,false));
-            sizes.put(new SizeF(pairWidth,90),layout(c,data,1,true));
-            sizes.put(new SizeF(pairWidth,157),layout(c,data,2,true));
-            sizes.put(new SizeF(pairWidth,220),layout(c,data,4,true));
+            sizes.put(new SizeF(100,80),layout(c,data,0));
+            sizes.put(new SizeF(196,80),layout(c,data,1));
+            sizes.put(new SizeF(pairWidth,80),layout(c,data,2));
             return new RemoteViews(sizes);
         }
-        int width=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,0);
-        int height=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,120);
-        return layout(c,data,height>=220?4:height>=157?2:1,width>=pairWidth);
+        return layout(c,data,width==0||width>=pairWidth?2:width>=196?1:0);
     }
-    static RemoteViews layout(Context c,Snapshot data,int capacity,boolean showPair){
+
+    private static RemoteViews layout(Context c,CloudTasks data,int size){
         RemoteViews card=new RemoteViews(c.getPackageName(),R.layout.today_widget);
-        card.setViewVisibility(R.id.widget_pair,showPair?View.VISIBLE:View.GONE);
-        if(showPair)card.setImageViewResource(R.id.widget_pair,R.drawable.yue_hong);
-        int remaining=data.open.size(),total=remaining+data.done;
-        card.setTextViewText(R.id.widget_date,data.day.format(DATE));
-        card.setTextViewText(R.id.widget_count,remaining>0?remaining+" 项待办":data.done>0?"全部完成":"今天");
+        card.setViewVisibility(R.id.widget_left,size==2?View.VISIBLE:View.GONE);
+        card.setViewVisibility(R.id.widget_right,size==2?View.VISIBLE:View.GONE);
+        card.setViewVisibility(R.id.widget_count,size==2?View.VISIBLE:View.GONE);
+        card.setViewVisibility(R.id.widget_today,size==0?View.GONE:View.VISIBLE);
+        if(size<2){
+            int padding=Math.round(18*c.getResources().getDisplayMetrics().density);
+            card.setViewPadding(R.id.widget_rows,padding,0,padding,0);
+            card.setTextViewText(R.id.widget_all,"全部");
+        }
+        int count=data.open.size(),total=data.done+data.todayOpen;
         int percent=total==0?0:Math.round(100f*data.done/total);
         card.setImageViewBitmap(R.id.widget_ring,ring(c,percent));
-        card.setContentDescription(R.id.widget_ring,"今天已完成 "+data.done+" 项，剩余 "+remaining+" 项");
-        card.setOnClickPendingIntent(R.id.widget_root,target(c,"shiyan-widget","today"));
+        card.setTextViewText(R.id.widget_count,data.todayOpen>0?"今天剩 "+data.todayOpen+" 项":data.done>0?"今日完成":"今天");
+        card.setContentDescription(R.id.widget_today,"今天已完成 "+data.done+" 项，剩余 "+data.todayOpen+" 项");
+        PendingIntent today=target(c,"shiyan-widget","today");
+        card.setOnClickPendingIntent(R.id.widget_root,today);
+        card.setOnClickPendingIntent(R.id.widget_today,today);
         card.setOnClickPendingIntent(R.id.widget_all,target(c,"shiyan-widget","all"));
         card.setOnClickPendingIntent(R.id.widget_add,target(c,"shiyan-widget","add"));
         card.removeAllViews(R.id.widget_rows);
-        for(int i=0;i<Math.max(1,Math.min(capacity,remaining));i++){
-            JSONObject task=remaining==0?null:data.open.get(i);
-            RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.widget_task);
-            row.setTextViewText(R.id.widget_task,task==null?(data.done>0?"已完成 "+data.done+" 项":"还没有待办"):task.optString("title"));
-            if(task!=null)row.setOnClickPendingIntent(R.id.widget_row,target(c,"shiyan-task",task.optString("id")));
-            card.addView(R.id.widget_rows,row);
+        if(data.todayOpen==0){
+            String greeting=data.done>0?"今天的任务都完成啦":count==0?"今天还没有待办":"今天没有到期待办";
+            addPage(c,card,data.day.format(DATE),greeting,today);
+        }
+        // Bound the RemoteViews parcel even with thousands of tasks. The system
+        // refresh advances the window without running a background timer.
+        int limit=Math.min(count,24);
+        int start=count<=limit?0:(int)((System.currentTimeMillis()/1800000L*limit)%count);
+        for(int i=0;i<limit;i++){
+            JSONObject task=data.open.get((start+i)%count);
+            addPage(c,card,data.label(task),task.optString("title"),target(c,"shiyan-task",task.optString("id")));
         }
         return card;
+    }
+
+    private static void addPage(Context c,RemoteViews card,String label,String title,PendingIntent tap){
+        RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.widget_task);
+        row.setTextViewText(R.id.widget_label,label);
+        row.setTextViewText(R.id.widget_task,title);
+        row.setOnClickPendingIntent(R.id.widget_row,tap);
+        row.setContentDescription(R.id.widget_row,label+"，"+title);
+        card.addView(R.id.widget_rows,row);
     }
     private static Bitmap ring(Context c,int percent){
         int size=Math.round(39*c.getResources().getDisplayMetrics().density);
@@ -150,12 +145,12 @@ public final class TodayWidget extends AppWidgetProvider {
         Canvas canvas=new Canvas(bitmap);canvas.scale(size/48f,size/48f);
         Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3.8f);paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setColor(c.getColor(R.color.widget_track));canvas.drawCircle(24,24,20,paint);
-        paint.setColor(c.getColor(R.color.widget_accent));
+        paint.setColor(0xffe8d9c9);canvas.drawCircle(24,24,20,paint);
+        paint.setColor(0xff9d472a);
         if(percent>0)canvas.drawArc(4,4,44,44,-90,percent*3.6f,false,paint);
-        paint.setStyle(Paint.Style.FILL);paint.setColor(c.getColor(R.color.widget_ink));
+        paint.setStyle(Paint.Style.FILL);paint.setColor(0xff352d32);
         paint.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
-        paint.setTextSize(12);paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTextSize(14);paint.setTextAlign(Paint.Align.CENTER);
         canvas.drawText(percent+"%",24,24-(paint.ascent()+paint.descent())/2,paint);
         return bitmap;
     }

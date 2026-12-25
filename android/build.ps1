@@ -28,14 +28,14 @@ if ($Fuyun) {
     $manifest = "$tmp/AndroidManifest.xml"
     (Get-Content "$project/AndroidManifest.xml" -Raw -Encoding UTF8).Replace('android:label="拾焰"','android:label="拾焰浮云"') | Set-Content $manifest -Encoding UTF8
     $strings = "$res/values/widget_strings.xml"
-    (Get-Content $strings -Raw -Encoding UTF8).Replace('拾焰 · 今日待办','拾焰浮云 · 今日待办') | Set-Content $strings -Encoding UTF8
+    (Get-Content $strings -Raw -Encoding UTF8).Replace('拾焰 · 月红浮云','拾焰浮云 · 月红浮云') | Set-Content $strings -Encoding UTF8
 }
 Invoke-Checked "$BuildTools/aapt2.exe" @('compile','--dir',$res,'-o',"$tmp/resources.zip")
 $assets = Join-Path $tmp 'assets'
 Copy-Item -Recurse "$project/assets" $assets
 Copy-Item "$project/../app/task-core.js","$project/../app/cloud-sync.js","$project/../app/managed-realtime.js","$project/../app/conflict-dialog.js","$project/../app/conflict-dialog.css" -Destination $assets
 Invoke-Checked "$BuildTools/aapt2.exe" (@('link','--custom-package','com.shiyan.todo','--java',"$tmp/generated",'-A',$assets,'--manifest',$manifest,'-I',$PlatformJar,'-o',"$tmp/base.apk") + $packageArgs + @("$tmp/resources.zip"))
-Invoke-Checked 'javac' @('-encoding','UTF-8','--release','8','-classpath',$PlatformJar,'-d',$classes,"$project/src/com/shiyan/todo/TodayActivity.java","$project/src/com/shiyan/todo/PracticeBridge.java","$project/src/com/shiyan/todo/CodeforcesLink.java","$project/src/com/shiyan/todo/AccountProfiles.java","$project/src/com/shiyan/todo/TodayWidget.java","$tmp/generated/com/shiyan/todo/R.java","$project/src/com/shiyan/todo/DailySync.java","$project/src/com/shiyan/todo/Reminder.java")
+Invoke-Checked 'javac' @('-encoding','UTF-8','--release','8','-classpath',$PlatformJar,'-d',$classes,"$project/src/com/shiyan/todo/TodayActivity.java","$project/src/com/shiyan/todo/PracticeBridge.java","$project/src/com/shiyan/todo/CodeforcesLink.java","$project/src/com/shiyan/todo/AccountProfiles.java","$project/src/com/shiyan/todo/TodayWidget.java","$project/src/com/shiyan/todo/CloudTasks.java","$tmp/generated/com/shiyan/todo/R.java","$project/src/com/shiyan/todo/DailySync.java","$project/src/com/shiyan/todo/Reminder.java")
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory($classes,"$tmp/code.jar")
 Invoke-Checked "$BuildTools/d8.bat" @('--lib',$PlatformJar,'--min-api','26','--output',$dex,"$tmp/code.jar")

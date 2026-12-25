@@ -1,4 +1,4 @@
 <resources>
-    <string name="widget_name">拾焰 · 今日待办</string>
-    <string name="widget_description">查看今日待办和完成进度，轻点打开任务或添加新待办。</string>
+    <string name="widget_name">拾焰 · 月红浮云</string>
+    <string name="widget_description">每 12 秒轮换待办，轻点云中的标题打开任务。</string>
 </resources>

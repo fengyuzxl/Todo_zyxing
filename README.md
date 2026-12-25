@@ -4,7 +4,7 @@
 
 拾焰是一款可离线使用的个人待办应用。手机和电脑登录同一拾焰账号后，会自动同步任务与清单。
 
-**下载安装**　[Android 拾焰浮云 0.5.6 · APK](https://github.com/fengyuzxl/Todo_zyxing/raw/refs/heads/main/downloads/Shiyan-Fuyun.apk)　·　[Windows 0.4.4 · EXE](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/Shiyan-Setup-0.4.4.exe)
+**下载安装**　[Android 拾焰浮云 0.5.7 · APK](https://github.com/fengyuzxl/Todo_zyxing/raw/refs/heads/main/downloads/Shiyan-Fuyun.apk)　·　[Windows 0.4.4 · EXE](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/Shiyan-Setup-0.4.4.exe)
 
 ## 拾焰浮云
 
@@ -12,7 +12,7 @@
 
 浮云版与[原版 Android 0.5.4](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/shiyan_zyxing.apk) 使用独立的本地存储，可并存。未同步的本地待办、做题记录和通知权限不会自动迁移。两款应用同时开启提醒时可能收到重复通知。
 
-- 手机「今天」页和宽屏桌面小组件显示月红插画。小组件过窄时，优先显示日期和待办数量。安装后可在「其他 → 添加桌面小组件」添加「拾焰浮云 · 今日待办」。
+- 在手机上点「其他 → 添加桌面小组件」添加「月红浮云」，推荐 4 × 2。两侧是红红和月初，中间每 12 秒轮换一条待办。点击标题打开对应任务，下方可查看今天进度、全部待办或添加任务。窄尺寸优先显示文字。
 - Windows 从当前源码运行，在「设置 → 桌面组件」打开「浮云」。人物旁的待办与飘过桌面的任务轮换显示。关闭开关或完成全部任务后，浮云消失。上方的 Windows 0.4.4 安装包未包含此功能。
 
 在 Windows 上使用 PowerShell 7、JDK 和 Android 35 SDK 构建独立安卓包。执行 `./android/build.ps1 -Fuyun -PlatformJar <android.jar 路径> -BuildTools <构建工具目录>`，输出为 `release/android/Shiyan-Fuyun.apk`。包名为 `com.shiyan.todo.fuyun`。签名保存在 `SigningRoot` 下独立的 `fuyun` 目录，请在后续升级时复用同一密钥并妥善备份，勿提交到仓库。
@@ -62,7 +62,7 @@
 
 ## 手机与电脑同步
 
-Android 底部导航点「其他 → 添加桌面小组件」，按系统提示添加「拾焰 · 今日待办」。组件展示当天与逾期待办、每日重复任务和今日进度。点标题查看任务，点「＋」添加今天的待办，点「全部待办」浏览完整列表。小米桌面也可双指捏合，进入「添加小部件 → 全部应用 → 安卓小部件」，找到拾焰后拖到桌面。
+月红浮云优先展示今天的事项，包括逾期和每日任务。同组按置顶、重要性和时间排序。今日任务完成后显示完成提示。超过 24 项时分批轮换，系统刷新时更新批次。小米桌面也可双指捏合，进入「添加小部件 → 全部应用 → 安卓小部件」，找到拾焰后拖到桌面。
 
 在 Windows 的「设置 → 拾焰账号」或 Android 底部导航的「其他 → 拾焰账号」输入账号名和密码，在一台设备点「注册新账号」，另一台使用相同凭据点「登录并同步」。首次登录会把本机的旧待办和清单合并进该账号。账号名支持 3–32 位英文字母、数字和下划线，密码至少 8 位。请保存好密码，当前版本没有自助找回入口。
 
