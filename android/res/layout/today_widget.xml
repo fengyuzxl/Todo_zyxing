@@ -3,6 +3,9 @@
     android:layout_width="match_parent" android:layout_height="match_parent">
     <FrameLayout android:id="@+id/widget_scene" android:layout_width="match_parent" android:layout_height="match_parent">
         <ImageView android:id="@+id/widget_cloud" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:alpha="0.7" android:src="@drawable/widget_cloud" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+        <ImageView android:id="@+id/widget_cloud_solid" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:visibility="gone"
             android:src="@drawable/widget_cloud" android:scaleType="fitXY" android:importantForAccessibility="no"/>
         <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
             <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
@@ -10,10 +13,18 @@
                     <ImageView android:layout_width="132dp" android:layout_height="68dp" android:layout_gravity="left|bottom"
                         android:src="@drawable/yue_hong" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
                 </FrameLayout>
+                <FrameLayout android:id="@+id/widget_left_small" android:visibility="gone" android:layout_width="32dp" android:layout_height="match_parent">
+                    <ImageView android:id="@+id/widget_hong_small" android:layout_width="64dp" android:layout_height="33dp" android:layout_gravity="left|bottom"
+                        android:src="@drawable/yue_hong" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+                </FrameLayout>
                 <ViewFlipper android:id="@+id/widget_rows" android:layout_width="0dp" android:layout_weight="1"
-                    android:layout_height="match_parent" android:layout_marginTop="15dp" android:flipInterval="12000" android:autoStart="true">
+                    android:layout_height="match_parent" android:layout_marginTop="11dp" android:flipInterval="12000" android:autoStart="true">
                     <include layout="@layout/widget_task"/>
                 </ViewFlipper>
+                <FrameLayout android:id="@+id/widget_right_small" android:visibility="gone" android:layout_width="32dp" android:layout_height="match_parent">
+                    <ImageView android:id="@+id/widget_yue_small" android:layout_width="64dp" android:layout_height="33dp" android:layout_gravity="right|bottom"
+                        android:src="@drawable/yue_hong" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+                </FrameLayout>
                 <FrameLayout android:id="@+id/widget_right" android:layout_width="66dp" android:layout_height="match_parent">
                     <ImageView android:layout_width="132dp" android:layout_height="68dp" android:layout_gravity="right|bottom"
                         android:src="@drawable/yue_hong" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
@@ -27,11 +38,13 @@
                         android:src="@drawable/widget_ring_preview" android:importantForAccessibility="no"/>
                     <TextView android:id="@+id/widget_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:paddingStart="6dp" android:paddingEnd="8dp" android:singleLine="true" android:textSize="12sp"
-                        android:textColor="#584B45" android:text="今天剩 2 项"/>
+                        android:textColor="#33241C" android:shadowColor="#40000000" android:shadowRadius="3" android:shadowDy="1"
+                        android:text="今天剩 2 项"/>
                 </LinearLayout>
                 <TextView android:id="@+id/widget_all" android:layout_width="wrap_content" android:layout_height="match_parent"
                     android:gravity="center" android:minWidth="48dp" android:paddingHorizontal="7dp"
-                    android:text="全部待办" android:textSize="12sp" android:textColor="#934328"/>
+                    android:shadowColor="#40000000" android:shadowRadius="3" android:shadowDy="1"
+                    android:text="全部待办" android:textSize="12sp" android:textColor="#4B241A"/>
                 <FrameLayout android:id="@+id/widget_add" android:layout_width="48dp" android:layout_height="match_parent" android:contentDescription="添加今日待办">
                     <ImageView android:layout_width="27dp" android:layout_height="27dp" android:layout_gravity="center"
                         android:background="@drawable/widget_add_bg" android:padding="6dp" android:src="@drawable/widget_plus" android:importantForAccessibility="no"/>

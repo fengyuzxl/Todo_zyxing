@@ -120,6 +120,8 @@ public final class TodayActivity extends Activity {
         Local(){super(TodayActivity.this, TodayActivity.this.web, TodayActivity.this.practiceNetwork);}
         @JavascriptInterface public void bindCodeforces(){codeforces.bind();}
         @JavascriptInterface public String verifiedCodeforcesHandle(){return codeforces.handle();}
+        @JavascriptInterface public int widgetOpacity(){return TodayWidget.opacity(TodayActivity.this);}
+        @JavascriptInterface public void setWidgetOpacity(int value){TodayWidget.setOpacity(TodayActivity.this,value);}
         @JavascriptInterface public void pinWidget(){runOnUiThread(()->{
             boolean requested=false;
             try{requested=TodayWidget.requestPin(TodayActivity.this);}catch(RuntimeException ignored){}

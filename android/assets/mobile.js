@@ -329,7 +329,16 @@ function applyTheme(){
   const page=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   Native.systemColors(page,page);
 }
-$('appearance').onclick=()=>{$('views').close();$('palette').replaceChildren();for(const [name,[bg,color]] of Object.entries(themes)){
+const opacityControl=$('widget-opacity');
+opacityControl.onchange=event=>Native.setWidgetOpacity(Number(event.target.value));
+function refreshWidgetOpacity(){
+  opacityControl.hidden=typeof Native.widgetOpacity!=='function'||typeof Native.setWidgetOpacity!=='function';
+  if(opacityControl.hidden)return;
+  const saved=Number(Native.widgetOpacity());
+  const opacity=saved===100||saved===0?saved:70;
+  for(const input of opacityControl.querySelectorAll('input'))input.checked=Number(input.value)===opacity;
+}
+$('appearance').onclick=()=>{$('views').close();refreshWidgetOpacity();$('palette').replaceChildren();for(const [name,[bg,color]] of Object.entries(themes)){
   const b=element('button',name);if(bg){b.style.backgroundColor=bg;b.style.color=color;}b.setAttribute('aria-pressed',String(theme===name));b.onclick=()=>{theme=name;persist();applyTheme();$('themes').close();};$('palette').append(b);
 } $('themes').showModal();};
 function listOptions(){const box=$('list-options');box.replaceChildren();for(const l of state.lists){

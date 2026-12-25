@@ -3,9 +3,11 @@
     android:layout_width="match_parent" android:layout_height="match_parent">
     <TextView android:id="@+id/widget_label" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:gravity="center" android:singleLine="true" android:ellipsize="end" android:textSize="12sp"
-        android:includeFontPadding="false" android:textColor="#944629" android:text="今天到期"/>
+        android:shadowColor="#40000000" android:shadowRadius="3" android:shadowDy="1"
+        android:includeFontPadding="false" android:textColor="#4B241A" android:text="今天到期"/>
     <TextView android:id="@+id/widget_task" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:gravity="center" android:maxLines="2" android:ellipsize="end" android:layout_marginTop="2dp"
         android:textSize="16sp" android:textStyle="bold" android:includeFontPadding="false"
-        android:textColor="#302D39" android:text="读完一章"/>
+        android:breakStrategy="balanced" android:shadowColor="#40000000" android:shadowRadius="3" android:shadowDy="1"
+        android:textColor="#211D28" android:text="读完一章"/>
 </LinearLayout>

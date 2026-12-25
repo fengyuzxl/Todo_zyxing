@@ -4,7 +4,7 @@
 
 拾焰是一款可离线使用的个人待办应用。手机和电脑登录同一拾焰账号后，会自动同步任务与清单。
 
-**下载安装**　[Android 拾焰浮云 0.5.7 · APK](https://github.com/fengyuzxl/Todo_zyxing/raw/refs/heads/main/downloads/Shiyan-Fuyun.apk)　·　[Windows 0.4.4 · EXE](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/Shiyan-Setup-0.4.4.exe)
+**下载安装**　[Android 拾焰浮云 0.5.8 · APK](https://github.com/fengyuzxl/Todo_zyxing/raw/refs/heads/main/downloads/Shiyan-Fuyun.apk)　·　[Windows 0.4.4 · EXE](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/Shiyan-Setup-0.4.4.exe)
 
 ## 拾焰浮云
 
@@ -12,7 +12,8 @@
 
 浮云版与[原版 Android 0.5.4](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/shiyan_zyxing.apk) 使用独立的本地存储，可并存。未同步的本地待办、做题记录和通知权限不会自动迁移。两款应用同时开启提醒时可能收到重复通知。
 
-- 在手机上点「其他 → 添加桌面小组件」添加「月红浮云」，推荐 4 × 2。两侧是红红和月初，中间每 12 秒轮换一条待办。点击标题打开对应任务，下方可查看今天进度、全部待办或添加任务。窄尺寸优先显示文字。
+- 在手机上点「其他 → 添加桌面小组件」添加「月红浮云」，推荐 4 × 2。红红在左，月初在右，中间每 12 秒轮换一条待办。点击标题打开对应任务，下方可查看今天进度、全部待办或添加任务。缩窄组件时，两个人物会一起缩小。
+- 在「其他 → 外观配色 → 浮云背景」选择不透明、半透明（默认）或全透明。设置仅保存在本机，对手机桌面上的所有月红浮云生效，人物和文字始终保持不透明。
 - Windows 从当前源码运行，在「设置 → 桌面组件」打开「浮云」。人物旁的待办与飘过桌面的任务轮换显示。关闭开关或完成全部任务后，浮云消失。上方的 Windows 0.4.4 安装包未包含此功能。
 
 在 Windows 上使用 PowerShell 7、JDK 和 Android 35 SDK 构建独立安卓包。执行 `./android/build.ps1 -Fuyun -PlatformJar <android.jar 路径> -BuildTools <构建工具目录>`，输出为 `release/android/Shiyan-Fuyun.apk`。包名为 `com.shiyan.todo.fuyun`。签名保存在 `SigningRoot` 下独立的 `fuyun` 目录，请在后续升级时复用同一密钥并妥善备份，勿提交到仓库。

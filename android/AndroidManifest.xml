@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.shiyan.todo" android:versionCode="19" android:versionName="0.5.7">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.shiyan.todo" android:versionCode="20" android:versionName="0.5.8">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
