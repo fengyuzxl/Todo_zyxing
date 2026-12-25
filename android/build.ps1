@@ -1,7 +1,9 @@
 [CmdletBinding()]
 param(
     [string]$PlatformJar = "$env:LOCALAPPDATA/ShiyanAndroidBuild/android-35/android.jar",
-    [string]$BuildTools = "$env:LOCALAPPDATA/ShiyanAndroidBuild/android-15"
+    [string]$BuildTools = "$env:LOCALAPPDATA/ShiyanAndroidBuild/android-15",
+    [switch]$Fuyun,
+    [string]$SigningRoot = "$env:LOCALAPPDATA/ShiyanSigning"
 )
 $ErrorActionPreference = 'Stop'
 function Invoke-Checked($Tool, [string[]]$Arguments) {
@@ -14,17 +16,34 @@ $tmp = Join-Path $env:TEMP ('shiyan-apk-' + [guid]::NewGuid())
 $classes = Join-Path $tmp 'classes'
 $dex = Join-Path $tmp 'dex'
 New-Item -ItemType Directory -Force $out,$classes,$dex | Out-Null
-Invoke-Checked "$BuildTools/aapt2.exe" @('compile','--dir',"$project/res",'-o',"$tmp/resources.zip")
+$res = Join-Path $tmp 'res'
+Copy-Item -Recurse "$project/res" $res
+New-Item -ItemType Directory -Force "$res/drawable-nodpi" | Out-Null
+Copy-Item "$project/../assets/yue-hong.png" "$res/drawable-nodpi/yue_hong.png"
+$manifest = "$project/AndroidManifest.xml"
+$packageArgs = @()
+if ($Fuyun) {
+    # Independent application ID, label and signing key. Never replace the release APK.
+    $packageArgs = @('--rename-manifest-package','com.shiyan.todo.fuyun')
+    $manifest = "$tmp/AndroidManifest.xml"
+    (Get-Content "$project/AndroidManifest.xml" -Raw -Encoding UTF8).Replace('android:label="拾焰"','android:label="拾焰浮云"') | Set-Content $manifest -Encoding UTF8
+    $strings = "$res/values/widget_strings.xml"
+    (Get-Content $strings -Raw -Encoding UTF8).Replace('拾焰 · 今日待办','拾焰浮云 · 今日待办') | Set-Content $strings -Encoding UTF8
+}
+Invoke-Checked "$BuildTools/aapt2.exe" @('compile','--dir',$res,'-o',"$tmp/resources.zip")
 $assets = Join-Path $tmp 'assets'
 Copy-Item -Recurse "$project/assets" $assets
 Copy-Item "$project/../app/task-core.js","$project/../app/cloud-sync.js","$project/../app/managed-realtime.js","$project/../app/conflict-dialog.js","$project/../app/conflict-dialog.css" -Destination $assets
-Invoke-Checked "$BuildTools/aapt2.exe" @('link','--custom-package','com.shiyan.todo','--java',"$tmp/generated",'-A',$assets,'--manifest',"$project/AndroidManifest.xml",'-I',$PlatformJar,'-o',"$tmp/base.apk","$tmp/resources.zip")
+Invoke-Checked "$BuildTools/aapt2.exe" (@('link','--custom-package','com.shiyan.todo','--java',"$tmp/generated",'-A',$assets,'--manifest',$manifest,'-I',$PlatformJar,'-o',"$tmp/base.apk") + $packageArgs + @("$tmp/resources.zip"))
 Invoke-Checked 'javac' @('-encoding','UTF-8','--release','8','-classpath',$PlatformJar,'-d',$classes,"$project/src/com/shiyan/todo/TodayActivity.java","$project/src/com/shiyan/todo/AccountProfiles.java","$project/src/com/shiyan/todo/TodayWidget.java","$tmp/generated/com/shiyan/todo/R.java","$project/src/com/shiyan/todo/DailySync.java","$project/src/com/shiyan/todo/Reminder.java")
-Invoke-Checked 'jar' @('cf',"$tmp/code.jar",'-C',$classes,'.')
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::CreateFromDirectory($classes,"$tmp/code.jar")
 Invoke-Checked "$BuildTools/d8.bat" @('--lib',$PlatformJar,'--min-api','26','--output',$dex,"$tmp/code.jar")
-Invoke-Checked 'jar' @('uf',"$tmp/base.apk",'-C',$dex,'classes.dex')
+$archive = [IO.Compression.ZipFile]::Open("$tmp/base.apk",[IO.Compression.ZipArchiveMode]::Update)
+try { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,"$dex/classes.dex",'classes.dex') | Out-Null }
+finally { $archive.Dispose() }
 Invoke-Checked "$BuildTools/zipalign.exe" @('-f','4',"$tmp/base.apk","$tmp/aligned.apk")
-$keyDir = Join-Path $env:LOCALAPPDATA 'ShiyanSigning'
+$keyDir = if ($Fuyun) { Join-Path $SigningRoot 'fuyun' } else { $SigningRoot }
 New-Item -ItemType Directory -Force $keyDir | Out-Null
 $key = Join-Path $keyDir 'android.p12'
 $secretFile = Join-Path $keyDir 'pass.dpapi'
@@ -38,7 +57,7 @@ try {
     if (!(Test-Path $key)) {
         Invoke-Checked 'keytool' @('-genkeypair','-keystore',$key,'-storetype','PKCS12','-storepass:env','SHIYAN_SIGN_PASS','-keypass:env','SHIYAN_SIGN_PASS','-alias','shiyan','-dname','CN=Shiyan Android','-keyalg','RSA','-keysize','3072','-validity','10000')
     }
-    $apk = Join-Path $out 'shiyan_zyxing.apk'
+    $apk = Join-Path $out $(if ($Fuyun) { 'Shiyan-Fuyun.apk' } else { 'shiyan_zyxing.apk' })
     Invoke-Checked "$BuildTools/apksigner.bat" @('sign','--ks',$key,'--ks-pass','env:SHIYAN_SIGN_PASS','--out',$apk,"$tmp/aligned.apk")
     Invoke-Checked "$BuildTools/apksigner.bat" @('verify','--verbose',$apk)
     Write-Output $apk

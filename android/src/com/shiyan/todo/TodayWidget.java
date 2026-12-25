@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.SizeF;
+import android.view.View;
 import android.widget.RemoteViews;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -104,18 +105,26 @@ public final class TodayWidget extends AppWidgetProvider {
     }
 
     static RemoteViews views(Context c,Snapshot data,Bundle options){
+        // Padding, ring and illustration take 155dp. Reserve the rest for scaled date/count text.
+        int pairWidth=155+Math.round(95*Math.max(1f,c.getResources().getConfiguration().fontScale));
         if(Build.VERSION.SDK_INT>=31){
             Map<SizeF,RemoteViews> sizes=new HashMap<>();
-            sizes.put(new SizeF(100,90),layout(c,data,1));
-            sizes.put(new SizeF(128,157),layout(c,data,2));
-            sizes.put(new SizeF(128,220),layout(c,data,4));
+            sizes.put(new SizeF(100,90),layout(c,data,1,false));
+            sizes.put(new SizeF(128,157),layout(c,data,2,false));
+            sizes.put(new SizeF(128,220),layout(c,data,4,false));
+            sizes.put(new SizeF(pairWidth,90),layout(c,data,1,true));
+            sizes.put(new SizeF(pairWidth,157),layout(c,data,2,true));
+            sizes.put(new SizeF(pairWidth,220),layout(c,data,4,true));
             return new RemoteViews(sizes);
         }
+        int width=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,0);
         int height=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,120);
-        return layout(c,data,height>=220?4:height>=157?2:1);
+        return layout(c,data,height>=220?4:height>=157?2:1,width>=pairWidth);
     }
-    static RemoteViews layout(Context c,Snapshot data,int capacity){
+    static RemoteViews layout(Context c,Snapshot data,int capacity,boolean showPair){
         RemoteViews card=new RemoteViews(c.getPackageName(),R.layout.today_widget);
+        card.setViewVisibility(R.id.widget_pair,showPair?View.VISIBLE:View.GONE);
+        if(showPair)card.setImageViewResource(R.id.widget_pair,R.drawable.yue_hong);
         int remaining=data.open.size(),total=remaining+data.done;
         card.setTextViewText(R.id.widget_date,data.day.format(DATE));
         card.setTextViewText(R.id.widget_count,remaining>0?remaining+" 项待办":data.done>0?"全部完成":"今天");

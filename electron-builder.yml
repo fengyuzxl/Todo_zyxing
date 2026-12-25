@@ -8,6 +8,7 @@ files:
   - app/**/*
   - assets/icon.ico
   - assets/icon.png
+  - assets/yue-hong.png
   - package.json
 asar: true
 npmRebuild: false

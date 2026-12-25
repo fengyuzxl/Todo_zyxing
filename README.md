@@ -6,6 +6,15 @@
 
 **下载安装**　[Android 0.5.4 · APK](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/shiyan_zyxing.apk)　·　[Windows 0.4.4 · EXE](https://github.com/fengyuzxl/Todo_zyxing/releases/download/v0.5.4/Shiyan-Setup-0.4.4.exe)
 
+## 拾焰浮云
+
+[下载 Android 拾焰浮云](https://github.com/fengyuzxl/Todo_zyxing/raw/refs/heads/main/downloads/Shiyan-Fuyun.apk) 可与原版并存。打开「其他 → 拾焰账号」，登录原来的账号即可同步任务与清单。未登录的本地待办不会自动迁移。两款应用同时开启提醒时可能收到重复通知。
+
+- 手机「今天」页和宽屏桌面小组件显示月红插画。小组件过窄时，优先显示日期和待办数量。安装后可在「其他 → 添加桌面小组件」添加「拾焰浮云 · 今日待办」。
+- Windows 从当前源码运行，在「设置 → 桌面组件」打开「浮云」。人物旁的待办与飘过桌面的任务轮换显示。关闭开关或完成全部任务后，浮云消失。上方的 Windows 0.4.4 安装包未包含此功能。
+
+在 Windows 上使用 PowerShell 7、JDK 和 Android 35 SDK 构建独立安卓包。执行 `./android/build.ps1 -Fuyun -PlatformJar <android.jar 路径> -BuildTools <构建工具目录>`，输出为 `release/android/Shiyan-Fuyun.apk`。包名为 `com.shiyan.todo.fuyun`。签名保存在 `SigningRoot` 下独立的 `fuyun` 目录，请在后续升级时复用同一密钥并妥善备份，勿提交到仓库。
+
 ## Android
 
 在右上角点「＋ 添加待办」。今天的进度下方可以直接打开日历、我的清单、七日复盘和回收站。底部「其他」集中放置账号、桌面小组件、配色、通知和备份。清空回收站前会显示将永久删除的总项数。

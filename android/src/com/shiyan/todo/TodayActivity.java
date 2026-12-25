@@ -192,6 +192,8 @@ public final class TodayActivity extends Activity {
                 String file=r.getUrl().getPath();
                 if(!"https".equals(r.getUrl().getScheme()) || !"local.shiyan.invalid".equals(r.getUrl().getHost()) || file==null || !file.matches("/[a-z.-]+"))
                     return new WebResourceResponse("text/plain","utf-8",null);
+                if("/yue-hong.png".equals(file))
+                    return new WebResourceResponse("image/png",null,getResources().openRawResource(R.drawable.yue_hong));
                 try{return new WebResourceResponse(file.endsWith(".js")?"text/javascript":file.endsWith(".css")?"text/css":"text/html","utf-8",getAssets().open(file.substring(1)));}
                 catch(IOException e){return new WebResourceResponse("text/plain","utf-8",null);}
             }

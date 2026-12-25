@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'">
+<title>拾焰 · 浮云</title>
+<style>
+  body { margin:0; overflow:hidden; pointer-events:none; user-select:none }
+  article {
+    position:absolute; width:min(320px, 94vw); height:124px;
+    filter:drop-shadow(0 3px 5px #1f304029);
+    --paper:#fff3e1; --shade:#ede2da; --rim:#788eaa;
+  }
+  .cloud { width:100%; height:100%; overflow:visible; display:block }
+  .plan {
+    position:absolute; inset:50% 13% auto; transform:translateY(-50%);
+    font:600 16px/1.4 "Microsoft YaHei UI", sans-serif; text-align:center;
+    color:#303042; text-wrap:balance; overflow-wrap:anywhere;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .drift { left:0; opacity:.92 }
+  [data-lane="1"] { --paper:#edf7ff; --shade:#d8e6f3 }
+  [data-lane="2"] { --paper:#ffefea; --shade:#efdbd8; --rim:#ac7b78 }
+  .pair {
+    --portrait:clamp(88px, 8vw, 116px);
+    bottom:clamp(8px, 2vh, 28px);
+    right:calc(var(--portrait) * .75 + 22px);
+  }
+  .pair::before, .pair::after {
+    content:""; position:absolute; bottom:18%; width:var(--portrait);
+    aspect-ratio:876 / 897; background:url("../assets/yue-hong.png") left center / 200% 100% no-repeat;
+  }
+  .pair::before { right:89% }
+  .pair::after { left:89%; background-position:right center }
+  .pair .cloud { position:relative; z-index:-1 }
+  .pair .plan { font-size:17px }
+  @media (max-width:540px) {
+    .pair { right:50%; transform:translateX(50%); --portrait:72px }
+    .pair::before { right:70%; bottom:74% }
+    .pair::after { left:70%; bottom:74% }
+  }
+</style>
+<template>
+  <article>
+    <svg class="cloud" viewBox="0 0 320 124" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="none">
+      <path fill="var(--shade)" stroke="var(--rim)" stroke-width="2.4" d="M35 97C-6 99-7 47 26 45Q32 21 63 26Q82 4 117 18C138-1 182-1 205 17Q242 6 260 27Q289 22 295 47C327 49 325 97 285 97Q272 117 238 107Q219 122 190 111Q156 126 127 111Q96 120 77 107Q49 117 35 97Z"/>
+      <path fill="var(--paper)" d="M33 90C-3 92-2 49 28 46Q34 23 64 28Q83 6 118 20C139 1 181 1 204 19Q242 8 259 29Q288 24 293 49C323 51 320 93 283 90Q267 111 237 100Q218 114 189 104Q156 119 128 104Q97 114 78 100Q49 112 33 90Z"/>
+      <path stroke="var(--rim)" stroke-width="2" d="M26 45C24 64 46 62 40 52Q38 49 35 51M285 97C305 84 282 68 281 82Q281 86 285 86"/>
+      <path stroke="#fff" stroke-width="3.2" d="M72 29Q87 16 106 21M126 22Q143 8 166 11M13 62Q10 67 12 72"/>
+      <path fill="#db9751" d="M116 15q0 5 5 6-5 0-5 6-1-6-6-6 5-1 6-6M190 97q0 5 5 6-5 0-5 6-1-6-6-6 5-1 6-6"/>
+    </svg>
+    <span class="plan"></span>
+  </article>
+</template>
+<script src="mist.js"></script>
+</html>

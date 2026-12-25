@@ -35,7 +35,9 @@ function options(settings) {
   return { height: 35, color: CHROME[settings.role][settings.tone], symbolColor: ['night', 'deep'].includes(settings.tone) ? '#f6f2ed' : '#25262b' };
 }
 
+const mist = require('./mist.cjs');
 function sendState() {
+  if(!quitting) mist(store.snapshot());
   const state = store.snapshot();
   for (const win of [mainWindow, widgetWindow]) {
     if (win && !win.isDestroyed()) win.webContents.send('todo:changed', state);
@@ -352,6 +354,8 @@ else {
     installTray();
     applyLoginItem(store.snapshot().settings);
     createMain();
+    mist(store.snapshot());
+    screen.on('display-metrics-changed',()=>{if(!quitting)mist(store.snapshot())});
     if (store.snapshot().settings.widgetOpen) showWidget();
     const reconcile = resumed => { try { checkReminders(resumed); } catch (error) { console.error(error); } };
     reconcile(true);

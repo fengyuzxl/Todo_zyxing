@@ -11,6 +11,9 @@
                 android:singleLine="true" android:ellipsize="end" android:textSize="20sp" android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false" android:textColor="@color/widget_ink" android:text="今日待办"/>
         </LinearLayout>
+        <ImageView android:id="@+id/widget_pair" android:layout_width="76dp" android:layout_height="39dp"
+            android:layout_marginStart="4dp" android:layout_marginEnd="8dp" android:scaleType="fitCenter"
+            android:visibility="gone" android:importantForAccessibility="no"/>
         <ImageView android:id="@+id/widget_ring" android:layout_width="39dp" android:layout_height="39dp"
             android:src="@drawable/widget_ring_preview" android:contentDescription="今日完成进度"/>
     </LinearLayout>

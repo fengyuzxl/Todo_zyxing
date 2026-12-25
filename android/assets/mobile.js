@@ -56,6 +56,7 @@ function render(){
   $('arc').setAttribute('stroke-dasharray',percent+' 100');$('pct').textContent=percent+'%';
   $('progress').setAttribute('aria-label','今日已完成 '+finishedToday+' 项，剩余 '+remainingToday+' 项');
   $('focus').hidden=view!=='today';
+  $('companions').hidden=view!=='today';
   $('focus-count').textContent='已完成 '+finishedToday+' 项 · 剩余 '+remainingToday+' 项';
   $('summary').hidden=view==='today';
   $('calendar-day').hidden=view!=='calendar';
