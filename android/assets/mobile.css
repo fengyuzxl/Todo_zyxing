@@ -22,6 +22,8 @@ header {padding:4px 20px 2px}
 .brand {gap:8px;font-size:18px;font-weight:720;letter-spacing:.08em}
 .brand i {width:29px;height:31px;display:grid;place-items:center;background:var(--accent);border-radius:11px 11px 12px 6px;color:var(--bg)}
 .brand svg {width:22px;height:24px}
+#sync-state {margin-left:auto;margin-right:6px;font-size:13px;color:var(--accent);padding-inline:8px}
+@media(max-width:350px){body>header{padding-inline:12px}#sync-state{padding-inline:4px}}
 #add {gap:5px;white-space:nowrap;font-size:14px;font-weight:650;padding-inline:12px;border-radius:22px}
 #add svg,.tools svg,footer svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #pull-slot {position:relative;z-index:2;pointer-events:none}
@@ -53,6 +55,9 @@ input,textarea,select {padding:10px 12px;border:1px solid var(--line);background
 #rows h2 {display:flex;align-items:center;gap:7px;font-size:14px;margin:0 2px 8px;color:var(--muted)}
 #rows h2 small {font-size:12px;font-weight:500}
 .task {position:relative;gap:2px;min-height:56px;background:var(--card);border:1px solid var(--line);border-bottom:0;padding:4px 8px}
+.task-order-actions {display:flex;flex:none;margin-inline-start:auto}
+.task-order-actions button {width:44px;min-height:44px;padding:0;background:transparent;touch-action:manipulation}
+.task-order-actions button[aria-pressed="true"] {color:var(--accent)}
 .task:first-of-type {border-radius:16px 16px 0 0}
 .task:last-child {border-bottom:1px solid var(--line);border-radius:0 0 16px 16px}
 .task:only-of-type {border-radius:16px}
@@ -136,3 +141,143 @@ button.cancel {color:var(--muted)}
 #empty-trash {flex:none;font-size:14px;font-weight:650;background:var(--card);border:1px solid var(--line)}
 #confirm-clear {background:#9e332b;color:white;font-weight:650}
 .browse-card small {color:var(--muted)}
+
+#practice-open {
+  display:grid;grid-template-columns:1fr auto;gap:3px 12px;width:100%;
+  margin:0 0 16px;padding:12px 16px;text-align:start;border:1px solid var(--line);
+  border-radius:16px;background:var(--card);color:var(--ink);touch-action:manipulation;
+}
+#practice-open small {grid-column:1;color:var(--muted)}
+#practice-open span {grid-column:2;grid-row:1 / 3;align-self:center;color:var(--accent);font-size:24px}
+#practice-open:active {background:var(--tint)}
+#practice {width:min(calc(100% - 20px),600px);padding:0 16px 18px}
+.practice-header {
+  position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:10px 0;background:var(--card);
+}
+.practice-header h2 {margin:0}
+#practice-form,.practice-filters {display:grid;gap:10px}
+.practice-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+#practice label {display:grid;gap:5px;min-width:0}
+#practice button,#practice select,#practice input {min-height:44px;touch-action:manipulation}
+#practice input,#practice select {width:100%;min-width:0;font-size:16px}
+#practice button:disabled {opacity:.65}
+#practice-status {color:var(--muted);font-size:14px}
+#practice-problem {border-top:1px solid var(--line);overflow-wrap:anywhere}
+#practice-problem > p {color:var(--accent);font-size:14px;font-weight:650}
+#practice-problem h3 {font-size:24px}
+#practice-problem section {margin:18px 0}
+#practice-problem h4,#practice-problem h5 {margin:0 0 8px}
+.practice-prose {white-space:pre-wrap;line-height:1.65}
+#practice-problem pre {padding:10px;border-radius:10px;background:var(--bg);overflow:auto;white-space:pre}
+
+/* Keep the reading surface within the WebView's native window insets. */
+#practice {
+  box-sizing:border-box;width:min(calc(100% - 24px),600px);
+  max-height:calc(100% - 24px);max-height:min(calc(100% - 24px),94dvh);
+  padding:0 clamp(16px,5vw,28px) 24px;border-radius:26px;
+  box-shadow:0 18px 64px #0003;
+}
+.practice-header {padding:16px 0 12px;gap:8px}
+.practice-header h2 {font-size:clamp(23px,6vw,30px);letter-spacing:-.035em}
+.practice-header .cancel {padding-inline:14px;border-radius:100px;background:var(--bg);color:var(--ink)}
+#practice-form {padding:14px;background:var(--bg);border-radius:18px;gap:12px}
+#practice-form label {font-size:13px;font-weight:650;color:var(--muted)}
+#practice-form input,#practice-form select {
+  box-sizing:border-box;padding:8px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--ink);
+}
+#practice-form button,#practice-problem > button {width:100%;border-radius:12px;font-weight:650}
+#practice button:enabled:active {opacity:.78}
+#practice-status:empty {display:none}
+#practice-problem {margin-top:16px}
+#practice-problem h3 {margin:8px 0 20px;line-height:1.24;letter-spacing:-.025em}
+#practice-problem section + section {border-top:1px solid var(--line);padding-top:16px}
+.practice-prose {font-size:16px;line-height:1.72}
+#practice-problem pre {border:1px solid var(--line);border-radius:12px}
+@media (max-width:350px) {
+  .practice-filters {grid-template-columns:1fr}
+}
+
+#practice-form details {border-top:1px solid var(--line);padding-top:2px}
+#practice-form summary {min-height:44px;padding:12px 0;font-weight:650;cursor:pointer}
+#practice-form details label + label {margin-top:10px}
+#practice-square-status {color:var(--muted);font-size:13px;margin:6px 0 0}
+#practice-square-status:empty {display:none}
+.practice-prose {white-space:normal}
+.practice-prose p {margin:0 0 .85em}
+.practice-prose :last-child {margin-bottom:0}
+.practice-prose ul,.practice-prose ol {padding-inline-start:1.55em}
+.practice-prose blockquote {margin-inline:0;padding-inline-start:12px;border-inline-start:3px solid var(--line)}
+.practice-prose :not(pre) > code {background:var(--bg);border-radius:4px;padding:1px 4px}
+.practice-prose table {display:block;max-width:100%;overflow:auto;border-collapse:collapse}
+.practice-prose td,.practice-prose th {border:1px solid var(--line);padding:6px 9px}
+.practice-prose pre {max-width:100%}
+
+#practice-open {
+  min-height:72px;align-content:center;
+  border-color:color-mix(in srgb,var(--accent) 23%,var(--line));
+  background:linear-gradient(112deg,var(--tint),var(--card));
+}
+#practice-open strong {font-size:18px;letter-spacing:-.02em}
+#practice-open span {
+  display:grid;place-items:center;width:34px;height:34px;
+  border-radius:50%;background:var(--card);line-height:1;
+}
+#practice-problem > p {
+  display:table;margin:16px 0 10px;padding:5px 10px;
+  border-radius:100px;background:var(--tint);
+}
+#practice-form :focus-visible {outline-offset:3px}
+@media (prefers-reduced-motion:no-preference) {
+  #practice-open,#practice button {transition:transform .12s ease-out}
+  #practice-open:active,#practice button:enabled:active {transform:scale(.97)}
+}
+
+#practice-open {
+  position:relative;isolation:isolate;overflow:hidden;
+  grid-template-columns:42px minmax(0,1fr) 34px;column-gap:12px;
+}
+#practice-open::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:108px;height:108px;right:-34px;top:-35px;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);
+  box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 7%,transparent),
+    0 0 0 24px color-mix(in srgb,var(--accent) 4%,transparent);
+}
+.practice-icon {
+  grid-column:1;grid-row:1 / 3;align-self:center;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:14px;background:var(--card);color:var(--accent);
+}
+.practice-icon svg,.practice-line-icon {
+  width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+#practice-open strong,#practice-open small {grid-column:2}
+#practice-open span {grid-column:3}
+#practice-form {
+  background:color-mix(in srgb,var(--tint) 42%,var(--card));
+  border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));
+}
+#practice-form summary {display:flex;align-items:center;gap:8px;list-style:none}
+#practice-form summary::-webkit-details-marker {display:none}
+.practice-line-icon {flex:none;color:var(--accent)}
+#practice-form summary::after {
+  content:"";width:6px;height:6px;margin-inline-start:auto;
+  border-right:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);
+  transform:rotate(-45deg);
+}
+#practice-form details[open] > summary::after {transform:rotate(45deg)}
+#practice-problem h4 {display:flex;align-items:center;gap:8px}
+#practice-problem h4::before {
+  content:"";flex:none;width:7px;height:7px;border-radius:50%;
+  border:1.5px solid var(--accent);background:var(--tint);
+}
+
+#month-grid .practice-day {box-shadow:inset 0 0 0 2px var(--accent)}
+.practice-calendar {grid-column:1 / -1;padding:12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.practice-calendar p {margin:6px 0}
+#practice-accounts {padding:10px 0;border-bottom:1px solid var(--line)}
+#practice-accounts summary {padding:8px 0;font-weight:650}
+#practice-accounts label {margin:8px 0}
+#practice-account-status button,#practice-problem > button {margin-top:8px}

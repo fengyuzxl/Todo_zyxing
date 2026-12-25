@@ -24,6 +24,7 @@ import java.util.concurrent.ExecutorService;
 
 public final class TodayActivity extends Activity {
     private WebView web;
+    private CodeforcesLink codeforces;
     private FrameLayout surface;
     private Store store;
     static volatile boolean activityOpen;
@@ -50,6 +51,7 @@ public final class TodayActivity extends Activity {
         }
     }
     private final ExecutorService network=Executors.newSingleThreadExecutor();
+    private final ExecutorService practiceNetwork=Executors.newFixedThreadPool(2);
     static final class Store extends SQLiteOpenHelper {
         Store(Context c){super(c,"shiyan.db",null,3);}
         public void onCreate(SQLiteDatabase db){onUpgrade(db,1,3);}
@@ -114,7 +116,10 @@ public final class TodayActivity extends Activity {
                 finally{if(conn!=null)conn.disconnect();}
         return result;
     }
-    class Local {
+    class Local extends PracticeBridge {
+        Local(){super(TodayActivity.this, TodayActivity.this.web, TodayActivity.this.practiceNetwork);}
+        @JavascriptInterface public void bindCodeforces(){codeforces.bind();}
+        @JavascriptInterface public String verifiedCodeforcesHandle(){return codeforces.handle();}
         @JavascriptInterface public void pinWidget(){runOnUiThread(()->{
             boolean requested=false;
             try{requested=TodayWidget.requestPin(TodayActivity.this);}catch(RuntimeException ignored){}
@@ -161,7 +166,7 @@ public final class TodayActivity extends Activity {
         }
         @JavascriptInterface public String selectAccount(String name,String token){
             if(!(name.isEmpty()&&token.isEmpty())&&!(name.matches("[a-z0-9_]{3,32}")&&token.matches("a1:[a-f0-9]{64}")))return "";
-            try{String record=AccountProfiles.select(store,name,token);TodayWidget.changed(TodayActivity.this);return record;}catch(Exception e){return "";}
+            try{String record=AccountProfiles.select(store,name,token);codeforces.profileChanged();TodayWidget.changed(TodayActivity.this);return record;}catch(Exception e){return "";}
         }
         @JavascriptInterface public void background(boolean enabled){
             android.app.job.JobScheduler scheduler=(android.app.job.JobScheduler)getSystemService(JOB_SCHEDULER_SERVICE);
@@ -198,6 +203,7 @@ public final class TodayActivity extends Activity {
                 catch(IOException e){return new WebResourceResponse("text/plain","utf-8",null);}
             }
         });
+        codeforces=new CodeforcesLink(this,store,web,practiceNetwork);
         web.addJavascriptInterface(new Local(),"Native");
         surface=new FrameLayout(this);
         surface.addView(web);
@@ -250,7 +256,7 @@ public final class TodayActivity extends Activity {
         super.onRequestPermissionsResult(code,permissions,results);
         if(code==32)Reminder.schedule(this,true);
     }
-    protected void onResume(){super.onResume();activityOpen=true;Reminder.schedule(this,true);if(web!=null)web.evaluateJavascript("window.resumeTasks?.()",null);}
+    protected void onResume(){super.onResume();activityOpen=true;Reminder.schedule(this,true);if(web!=null)web.evaluateJavascript("window.resumeTasks?.()",null);if(codeforces!=null)codeforces.resume();}
     public void onBackPressed(){web.evaluateJavascript("window.closeLayer?.() || false",v->{if(!"true".equals(v))super.onBackPressed();});}
-    protected void onDestroy(){activityOpen=false;network.shutdownNow();web.removeJavascriptInterface("Native");web.destroy();store.close();super.onDestroy();}
+    protected void onDestroy(){activityOpen=false;network.shutdownNow();practiceNetwork.shutdownNow();web.removeJavascriptInterface("Native");web.destroy();store.close();super.onDestroy();}
 }

@@ -12,7 +12,7 @@ const ShiyanSync = (() => {
     title:'标题', name:'清单名称', due:'日期', notes:'备注', listId:'所属清单', priority:'优先级',
     repeat:'重复规则', doneAt:'完成时间', deletedAt:'移入回收站时间', reminder:'提醒时间',
     reminderState:'提醒状态', createdAt:'创建时间', pristine:'后续任务编辑状态',
-    generatedFrom:'来源任务', seriesId:'重复系列', record:'整条记录'
+    generatedFrom:'来源任务', seriesId:'重复系列', pinnedAt:'置顶状态', order:'手动排序', record:'整条记录'
   };
   function merge(base,local,remote,choices=[]) {
     const merged=blank(), conflicts=[];

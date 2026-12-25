@@ -36,7 +36,8 @@ public final class DailySync extends JobService {
                 String key=s.optString("key");
                 if(key.matches("a1:[a-f0-9]{64}")){
                     JSONObject remote=new JSONObject(TodayActivity.transport("{\"op\":\"read\"}",key));
-                    JSONObject there=remote.getJSONObject("data"), base=s.getJSONObject("base"), local=s.getJSONObject("data");
+                    JSONObject there=remote.getJSONObject("data"), base=s.optJSONObject("base"), local=s.getJSONObject("data");
+                    if(base==null)base=new JSONObject("{\"tasks\":[],\"lists\":[]}");
                     boolean remoteDirty=!there.toString().equals(base.toString());
                     boolean localDirty=!local.toString().equals(base.toString());
                     {

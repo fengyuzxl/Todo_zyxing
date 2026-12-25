@@ -49,7 +49,7 @@ function render(){
     if(view==='list'&&t.listId!==selectedList)continue;
     if(view==='calendar' && t.due!==$('calendar-day').value)continue;
     if(query && !(t.title+' '+t.notes).toLocaleLowerCase().includes(query))continue;
-    const label=view==='trash'?'回收站':t.doneAt?'已完成':daily||t.due===today?'今天到期':!t.due?'未安排日期':t.due<today?'已逾期':'之后';
+    const label=view==='trash'?'回收站':t.doneAt?'已完成':t.pinnedAt?'已置顶':daily||t.due===today?'今天到期':!t.due?'未安排日期':t.due<today?'已逾期':'之后';
     if(!groups.has(label))groups.set(label,[]);groups.get(label).push(t);
   }
   const percent=finishedToday+remainingToday?Math.round(finishedToday*100/(finishedToday+remainingToday)):0;
@@ -76,10 +76,11 @@ function render(){
     }
     parent.append(empty);
   }
-  for(const title of ['已逾期','今天到期','之后','未安排日期','已完成','回收站']){
+  for(const title of ['已置顶','已逾期','今天到期','之后','未安排日期','已完成','回收站']){
     if(!groups.has(title))continue;const section=element('section','');
     const heading=element('h2',title);heading.append(element('small',String(groups.get(title).length)));section.append(heading);
-    for(const t of groups.get(title).sort((a,b)=>(a.due||'').localeCompare(b.due||'')||a.createdAt-b.createdAt)){
+    const items=groups.get(title).sort((a,b)=>TaskCore.compareOrder(a,b)||(a.due||'').localeCompare(b.due||'')||a.createdAt-b.createdAt);
+    for(const [index,t] of items.entries()){
       const row=element('div','','task'),toggle=element('button',t.doneAt?'✓':'','toggle');
       if(t.priority==='high')row.classList.add('important');
       toggle.setAttribute('aria-label',(t.doneAt?'撤销完成 ':'完成 ')+t.title);
@@ -88,7 +89,24 @@ function render(){
       const copy=element('button','','copy');copy.append(element('span',t.title));
       const meta=[t.priority==='high'?'重要':'',t.repeat==='daily'?'每天重复':t.repeat==='weekly'?'每周重复':'',t.due&&t.due!==today?t.due:'',state.lists.find(l=>l.id===t.listId)?.name].filter(Boolean);
       if(meta.length)copy.append(element('small',meta.join(' · ')));copy.onclick=()=>t.deletedAt?notice('点左侧箭头恢复待办'):edit(t);
-      row.append(toggle,copy);section.append(row);
+      row.append(toggle,copy);
+      if(!t.doneAt&&!t.deletedAt){
+        const actions=element('div','','task-order-actions');
+        const add=(symbol,label,action)=>{
+          const button=element('button',symbol);button.type='button';
+          button.setAttribute('aria-label',label);
+          button.onclick=()=>{try{act(action);}catch(e){notice(e.message);}};
+          actions.append(button);
+          return button;
+        };
+        add(t.pinnedAt?'★':'☆',t.pinnedAt?'取消置顶':'置顶',{type:'pin',id:t.id})
+          .setAttribute('aria-pressed',String(Boolean(t.pinnedAt)));
+        for(const [offset,label,symbol] of [[-1,'上移','↑'],[1,'下移','↓']]){
+          if(items[index+offset]) add(symbol,label,TaskCore.moveAction(items,index,offset));
+        }
+        row.append(actions);
+      }
+      section.append(row);
     }
     parent.append(section);
   }
@@ -99,6 +117,9 @@ function render(){
   if($('cloud').open)accountView();
   $('status').textContent=accountError|| (busy?'正在同步…':error||(key?(last?'上次同步 '+new Date(last).toLocaleString('zh-CN'):'等待首次同步'):'当前仅保存在本机'));
   $('sync-label').textContent=sessionExpired?'重新登录':busy?'同步中':error?'同步待重试':key?'已登录':'登录账号';
+  $('sync-state').textContent=sessionExpired?'重新登录':!key?'登录同步':busy?'同步中':error?'同步重试':last?'已同步':'等待同步';
+  $('sync-now').hidden=!key||sessionExpired;
+  $('sync-now').disabled=busy||accountBusy;
 }
 function drawMonth(){
   const date=new Date($('calendar-day').value+'T12:00:00');if(Number.isNaN(+date))return;
@@ -111,9 +132,21 @@ function drawMonth(){
     const iso=TaskCore.localDay(new Date(date.getFullYear(),month,d,12)),b=element('button',String(d));
     b.className=scheduled.has(iso)?'scheduled':'';b.setAttribute('aria-pressed',String(iso===$('calendar-day').value));
     b.setAttribute('aria-label',iso+(scheduled.has(iso)?' 有待办':''));
+    if (window.practiceHistory?.(iso).length) {
+      b.classList.add('practice-day');
+      b.setAttribute('aria-label',b.getAttribute('aria-label')+' 有做题记录');
+    }
     b.onclick=()=>{$('calendar-day').value=iso;render();};grid.append(b);
   }
+  const records = window.practiceHistory?.($('calendar-day').value) || [];
+  if(records.length){
+    const panel=element('section','','practice-calendar');
+    panel.append(element('strong','做题记录'));
+    for(const record of records) panel.append(element('p',record.provider+' · '+record.title));
+    grid.append(panel);
+  }
 }
+window.addEventListener('practice-history-change',()=>{if(view==='calendar')drawMonth();});
 function drawReview(parent){
   parent.replaceChildren();let total=0;const section=element('section','','review-chart');
   const counts=[];
@@ -246,6 +279,12 @@ function openAccount(){
   render();
 }
 $('settings').onclick=openAccount;
+$('sync-state').onclick=openAccount;
+$('sync-now').onclick=async()=>{
+  if(busy||accountBusy||!key)return;
+  await sync();
+  if(conflicts.length){$('cloud').close();await reviewConflicts();}
+};
 window.accountReply=text=>{if(accountPromise){accountPromise(JSON.parse(text));accountPromise=null;}};
 async function accountAction(action){
   if(accountBusy)return;
@@ -378,7 +417,7 @@ document.querySelectorAll('[data-view]').forEach(n=>n.onclick=()=>{view=n.datase
 document.querySelectorAll('.cancel').forEach(n=>n.onclick=()=>n.closest('dialog').close());
 window.closeLayer=()=>{const layer=document.querySelector('dialog[open]');if(layer){layer.close();return true;}if(view!=='today'){view='today';render();return true;}return false;};
 window.resumeTasks=()=>{
-  if(!busy){const saved=JSON.parse(Native.load());if(saved.data){state=validate(saved.data);key=isPaired(saved.key)?saved.key:'';base=key?saved.base:ShiyanSync.blank();last=key?saved.last:0;}}
+  if(!busy){const saved=JSON.parse(Native.load());if(saved.data){state=validate(saved.data);key=isPaired(saved.key)?saved.key:'';base=key?(saved.base||ShiyanSync.blank()):ShiyanSync.blank();last=key?(saved.last||0):0;}}
   render();schedule();
 };
 setInterval(()=>{if(!document.hidden){render();sync();}},60000);

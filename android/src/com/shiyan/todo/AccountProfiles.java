@@ -68,6 +68,8 @@ final class AccountProfiles {
                     next=c.moveToFirst()?new JSONObject(c.getString(0)):new JSONObject().put("data",new JSONObject().put("tasks",new JSONArray()).put("lists",new JSONArray()));
                 }
             }
+            if(!name.isEmpty()&&next.optJSONObject("base")==null)
+                next.put("base",new JSONObject().put("tasks",new JSONArray()).put("lists",new JSONArray()));
             next.put("username",name).put("firstAccount",first).put("key",token);
             store.save(next.toString());db.setTransactionSuccessful();return next.toString();
         }finally{db.endTransaction();}

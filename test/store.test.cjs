@@ -16,6 +16,28 @@ function fixture(t) {
 const add = (store, task) => store.dispatch({ type: 'add', task }).tasks.at(-1);
 const change = (store, type, id) => store.dispatch({ type, id });
 
+test('preserves mobile pins and ordering across desktop validation and cloud merge', t => {
+  const core = require('../app/task-core.js');
+  const sync = require('../app/cloud-sync.js');
+  const { store } = fixture(t);
+  const a = add(store, { title: 'A' });
+  add(store, { title: 'B' });
+  const state = store.snapshot();
+  const base = { tasks: state.tasks, lists: state.lists };
+  const phone = structuredClone(state);
+  core.apply(phone, core.moveAction(phone.tasks, 0, 1), date(12, 3));
+  assert.equal([...phone.tasks].sort(core.compareOrder)[0].title, 'B');
+  core.apply(phone, { type: 'pin', id: a.id }, date(12, 3));
+  const desktop = structuredClone(base);
+  desktop.tasks[0].notes = 'desktop edit';
+  const merged = sync.merge(base, desktop, phone);
+  const ordered = core.validateState({ ...state, ...merged }).tasks.sort(core.compareOrder);
+  assert.equal(ordered[0].id, a.id);
+  assert.equal(ordered[0].order, 1);
+  assert.equal(ordered[0].notes, 'desktop edit');
+  assert.equal(ordered[0].pinnedAt, date(12, 3));
+});
+
 test('persists tasks, lists, date-only values, and appearance across restarts', t => {
   const { dir, store, clock, setNow } = fixture(t);
   const list = store.dispatch({ type: 'add-list', name: '工作' }).lists[0];

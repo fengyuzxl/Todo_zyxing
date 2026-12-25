@@ -91,6 +91,8 @@ function validateState(input) {
       reminderState: oneOf(task.reminderState, [null, 'sent', 'missed', 'seen'], '提醒状态无效。'),
       seriesId: nullableKey(task.seriesId ?? null), generatedFrom: nullableKey(task.generatedFrom ?? null),
       pristine: boolean(task.pristine ?? false),
+      ...('pinnedAt' in task ? { pinnedAt: stamp(task.pinnedAt) } : {}),
+      ...('order' in task ? { order: stamp(task.order) } : {}),
     };
     if (row.createdAt === null || (row.repeat !== 'none' && row.seriesId === null)) fail('重复任务或创建时间无效。');
     return row;
@@ -161,6 +163,19 @@ function apply(state, action, now) {
   if (!task) fail('此任务已不存在。');
   const relatedOpen = () => state.tasks.find(row => row !== task && row.seriesId !== null && row.seriesId === task.seriesId && !isInactive(row));
   switch (action.type) {
+    case 'pin':
+      if (!isInactive(task)) task.pinnedAt = task.pinnedAt == null ? now : null;
+      return;
+    case 'reorder': {
+      if (isInactive(task)) return;
+      const byId = new Map(state.tasks.map(row => [row.id, row]));
+      if (!Array.isArray(action.ids) || !action.ids.includes(task.id) ||
+          new Set(action.ids).size !== action.ids.length) fail('排序数据无效。');
+      const rows = action.ids.map(id => byId.get(id));
+      if (rows.some(row => !row || isInactive(row) || Boolean(row.pinnedAt) !== Boolean(task.pinnedAt))) fail('待办已变化，请重试。');
+      rows.forEach((row, index) => { row.order = index; });
+      return;
+    }
     case 'edit': {
       if (task.deletedAt !== null) fail('请先恢复此任务。');
       const fields = taskFields(action.task, state.lists);
@@ -205,6 +220,15 @@ function apply(state, action, now) {
   }
 }
 
-return { empty, apply, validateState, localDay, settingsFields, isInactive };
+const compareOrder = (a, b) => Number(Boolean(b.pinnedAt)) - Number(Boolean(a.pinnedAt))
+  || (a.order ?? Infinity) - (b.order ?? Infinity)
+  || (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0);
+function moveAction(tasks, index, offset) {
+  const ids = tasks.map(task => task.id);
+  const id = ids[index];
+  [ids[index], ids[index + offset]] = [ids[index + offset], id];
+  return { type: 'reorder', id, ids };
+}
+return { empty, apply, validateState, localDay, settingsFields, isInactive, compareOrder, moveAction };
 })();
 if (typeof module !== 'undefined') module.exports = TaskCore;
